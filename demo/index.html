@@ -4361,7 +4361,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     marked: function (k) { return !!ONCE[k]; },
     update: function (t, id, patch) { var r = db[t].filter(function (x) { return x.id === id; })[0]; if (r) for (var k in patch) r[k] = patch[k]; save(); },
     mail: function (m) {
-      if (/artteam@|drtamerwagdy@yahoo/i.test(m.to)) return;   // main demo: only the buyer's own emails
+      if (/artteam@|errors@example\.com/i.test(m.to)) return;   // main demo: only the buyer's own emails
       var inline = {}; for (var cid in (m.inline || {})) inline[cid] = m.inline[cid].url;
       db.outbox.unshift({ no: db.outbox.length + 1, at: ENV.now().toISOString(), to: m.to, subject: m.subject, html: m.html, inline: inline,
         attachments: (m.attachments || []).map(function (a) { return a.name; }) });
