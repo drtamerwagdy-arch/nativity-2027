@@ -652,8 +652,8 @@ footer.site .ver{background:transparent;border-color:rgba(255,255,255,.25);color
     <div class="fgrid">
       <div class="panel2 b-tix">
         <div class="pricenudge" data-pricenudge role="alert" hidden></div>
-        <div class="row qrow"><span class="big">Tickets</span><div class="stepper"><button type="button" data-d="-1" aria-label="fewer">−</button><input name="qty" id="b-qty" type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="Tickets"><button type="button" data-d="1" aria-label="more">+</button></div></div>
-        <div class="row qrow don"><span class="big">Your donation</span><div class="money"><b>$</b><input name="amount" id="b-amount" type="text" inputmode="decimal" autocomplete="off" data-money aria-label="Donation amount"></div></div>
+        <div class="row qrow"><span class="big">Tickets</span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer tickets">−</button><input name="qty" id="b-qty" type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="Tickets"><button type="button" data-d="1" aria-label="More tickets">+</button></div></div>
+        <div class="row qrow don"><span class="big">Your donation</span><div class="money"><b>$</b><input name="amount" id="b-amount" type="text" inputmode="decimal" autocomplete="off" data-money aria-label="Your donation"></div></div>
         <!-- quick amounts (Tamer 2026-09-29, chosen on the tryout page: option C, names set 2): three tiles, Suggested / Supporter /
              Patron per ticket, showing the total for the tickets chosen; tapping fills the box, typing your own amount un-selects -->
         <div class="tiles" data-tiles role="group" aria-label="Quick amounts"></div>
@@ -662,7 +662,7 @@ footer.site .ver{background:transparent;border-color:rgba(255,255,255,.25);color
       </div>
       <div class="panel2 b-who"><div data-person></div></div>
       <div class="panel2 b-gift">
-        <div class="row qrow"><span class="big">Gift a seat to a senior<small class="sub" data-giftnote>$20 donation · optional</small></span><div class="stepper"><button type="button" data-d="-1" aria-label="fewer">−</button><input name="gift_qty" id="b-gift" type="number" min="0" max="20" value="0" inputmode="numeric" aria-label="Gift seats"><button type="button" data-d="1" aria-label="more">+</button></div></div>
+        <div class="row qrow"><span class="big">Gift a seat to a senior<small class="sub" data-giftnote>$20 donation · optional</small></span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer gifted seats">−</button><input name="gift_qty" id="b-gift" type="number" min="0" max="20" value="0" inputmode="numeric" aria-label="Gift a seat to a senior"><button type="button" data-d="1" aria-label="More gifted seats">+</button></div></div>
       </div>
       <div class="panel2 span2 paypanel">
         <h3 class="payh3">Payment method</h3>
@@ -685,7 +685,7 @@ footer.site .ver{background:transparent;border-color:rgba(255,255,255,.25);color
     <div class="fgrid">
       <div class="panel2 g-amt">
         <h3>Your donation</h3>
-        <div class="money"><b>$</b><input name="amount" id="g-amount" type="text" inputmode="decimal" autocomplete="off" data-money aria-label="Donation amount"></div>
+        <div class="money"><b>$</b><input name="amount" id="g-amount" type="text" inputmode="decimal" autocomplete="off" data-money aria-label="Your donation"></div>
         <div class="pills qamts" data-quick></div>
         <p class="okbox hide" data-preview></p>
       </div>
@@ -744,12 +744,12 @@ footer.site .ver{background:transparent;border-color:rgba(255,255,255,.25);color
     <h2>Join the waitlist</h2>
     <p>We're full for now. Leave your name and we'll contact you if seats open.</p>
     <div data-person></div>
-    <div class="row"><span>Seats</span><div class="stepper"><button type="button" data-d="-1">−</button><input name="qty" type="number" min="1" max="10" value="1"><button type="button" data-d="1">+</button></div></div>
+    <div class="row"><span>Seats</span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer seats">−</button><input name="qty" type="number" min="1" max="10" value="1" aria-label="Seats"><button type="button" data-d="1" aria-label="More seats">+</button></div></div>
     <div class="err" data-err></div>
     <button class="btn wide" type="submit">Join the waitlist</button>
   </form>
 </main>
-<footer class="site"><span>© 2026 | <b>St. Mina Coptic Orthodox Church</b> | <b>Wonder Worker Art Team</b> | All Rights Reserved | Questions: <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a></span><span class="ver" title="Version of these pages">v1.119</span></footer>
+<footer class="site"><span>© 2026 | <b>St. Mina Coptic Orthodox Church</b> | <b>Wonder Worker Art Team</b> | All Rights Reserved | Questions: <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a></span><span class="ver" title="Version of these pages">v1.120</span></footer>
 
 <script>/* api(action, payload) → Promise of the server's answer.
    Served by Apps Script: google.script.run. Embedded elsewhere / local demo: POST JSON to WW_API.
@@ -3450,11 +3450,11 @@ var qrcode = function() {
 <script>
 (function () {
   var CFG = { tiers: [300, 400, 500], sponsors: [], suggested: 20, etransfer: 'donations@stminacalgary.ca', seatsLeft: 999, open: true, goal: 10000, raised: 0, givers: 0, bookingMax: 6, minTable: '10,25,45,70', orderMax: 20, holdDays: 10, form: '' };
-  var SNAP = {"t":1795307535388,"goal":10000,"raised":2590,"givers":12,"sponsors":[{"business":"Pixel Architecture","logo":"https://drive.google.com/thumbnail?id=1Nv8ZpN0kba2UOvoOdhHpQzeRbqpvLwGP&sz=w600","website":"www.pixelarch.ca","ad":"Architecture firm for healthcare, commercial and residential projects. Proud to support this community. pixelarch.ca"},{"business":"Tarek Younan","logo":"https://drive.google.com/thumbnail?id=1M3Fu3nrCvaq9Xdb9VEksjVRoLZnIeJOq&sz=w600","website":"https://insurelinehamptons.com/","ad":""}]};   // the goal and sponsors as of the last publish (build.py, tools/snapshot.py; Tamer 2026-11-18)
+  var SNAP = {"t":1795883191227,"goal":10000,"raised":2690,"givers":14,"sponsors":[{"business":"Pixel Architecture","logo":"https://drive.google.com/thumbnail?id=1Nv8ZpN0kba2UOvoOdhHpQzeRbqpvLwGP&sz=w600","website":"www.pixelarch.ca","ad":"Architecture firm for healthcare, commercial and residential projects. Proud to support this community. pixelarch.ca"},{"business":"Tarek Younan","logo":"https://drive.google.com/thumbnail?id=1M3Fu3nrCvaq9Xdb9VEksjVRoLZnIeJOq&sz=w600","website":"https://insurelinehamptons.com/","ad":""}]};   // the goal and sponsors as of the last publish (build.py, tools/snapshot.py; Tamer 2026-11-18)
   var PERSON = '<h3>Your details</h3><div class="two"><label class="f">First name<input name="first" autocomplete="given-name"></label><label class="f">Last name<input name="last" autocomplete="family-name"></label></div>' +
     '<label class="f">Email (your tickets and receipt go here)<input name="email" type="email" inputmode="email" autocomplete="email"></label>' +
     '<label class="f">Mobile <span style="font-weight:400">(optional)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel"></label>' +
-    '<div class="hp"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>';
+    '<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>';   // the robot trap: never read out by a screen reader (28 Nov 2026)
   function payHow() {
     // the e-Transfer rows under the message (Tamer 2026-09-25, layout D): who to send to and the message, each with Copy
     return '<div class="payrows"><span class="lbl">Send to</span><div class="copy"><span>' + esc(CFG.etransfer) + '</span><button type="button">Copy</button></div>' +
@@ -3491,7 +3491,7 @@ var qrcode = function() {
     try { if (/[?&]v=/.test(location.search)) { var u0 = new URL(location.href); u0.searchParams.delete('v'); history.replaceState(null, '', u0.pathname + u0.search + u0.hash); } } catch (x) { }
     if (window.WW_DEMO || !/(^|\.)thewonderworker\.ca$/.test(location.hostname)) return;
     fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.v || j.v === '1.119') return;
+      if (!j || !j.v || j.v === '1.120') return;
       try { var k = 'ww27-updated-' + j.v; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (x) { return; }
       var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString());
     }).catch(function () { });
@@ -4143,23 +4143,43 @@ var qrcode = function() {
       else { d.classList.add('nocard'); payOpen(form, 'et'); }
     });
   }
-  // back from Square's page (?card=WW27-0005&t=…): Square is asked whether it is paid
+  // back from Square's page (?card=WW27-0005&t=…): Square is asked whether it is paid.
+  // 28 Nov 2026 (his approved fixes, the same in both apps and on the Book Store): Square only sends people back here after
+  // they paid, so a slow answer is "still being confirmed, you will get an email, please do not pay again", never "pay again"
+  // and no link back to Square's page. Each check waits at most 10 seconds, the page checks again by itself a few times, and
+  // there is always a way out (Back to start). The engine's card sweep and Square's own notice send the email meanwhile.
   function cardReturn() {
-    $('#done').innerHTML = '<h2>Checking your card payment…</h2><p>One moment.</p>'; show('done');
     var kindAction = { donation: 'donate', sponsor: 'sponsor', order: 'order' };
-    var order = param('card'), t = param('t');
-    CFG_READY.then(function () { return api('card_status', { order: order, t: t }); }).then(function (r) {
-      if (!r.pending) { try { history.replaceState(null, '', location.pathname); } catch (x) { } }
-      if (r.settling) {   // paid; the other confirmation (Square's notice) is sending the email right now
-        $('#done').innerHTML = '<h2>Thank you' + (r.first ? ', ' + esc(r.first) : '') + '!</h2><p>Your card payment went through. Your email is on its way to <b>' + esc(r.email || 'you') + '</b>.</p>' +
-          '<p>If you didn\'t get your email, please email us at <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a>.</p><p><button type="button" class="btn ghost" onclick="location.href=location.pathname">Back to start</button></p>';
-        return show('done');
-      }
-      if (!r.pending) return done(kindAction[r.kind] || 'order', r);
-      $('#done').innerHTML = '<h2>Your card payment is not finished</h2><p>Square has not confirmed a payment for <b>' + esc(param('card')) + '</b> yet. If you just paid, wait a moment and check again.</p>' +
-        '<p><button type="button" class="btn" onclick="location.reload()">Check again</button> <a class="btn ghost" href="' + esc(r.url) + '">Back to the card payment</a></p>' +   // the address still has ?card=, so the reload checks again
-        '<p class="hint">Or start over and pay by Interac e-Transfer. Questions: <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a></p>';
-    }, function (x) { $('#done').innerHTML = '<h2>We could not check the payment</h2><p>' + esc(x.message) + '</p>'; });
+    var order = param('card'), t = param('t'), tries = 0, MAX_TRIES = 4;
+    var back = '<button type="button" class="btn ghost" onclick="location.href=location.pathname">Back to start</button>';
+    function within(pr, ms) { return Promise.race([pr, new Promise(function (y, n) { setTimeout(function () { var x = new Error('No answer yet.'); x.net = true; n(x); }, ms); })]); }
+    function stillConfirming() {
+      $('#done').innerHTML = '<h2>Your payment is still being confirmed</h2><p>Reference <b>' + esc(order) + '</b>. You will get an email as soon as it is confirmed. Please do not pay again.</p>' +
+        '<p><button type="button" class="btn" onclick="location.reload()">Check again</button> ' + back + '</p>' +   // the address still has ?card=, so the reload checks again
+        '<p class="hint">Questions: <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a></p>';
+      show('done');
+    }
+    var ready;   // the settings are waited for once, at most 10 seconds
+    function check() {
+      tries++;
+      ready = ready || within(CFG_READY, 10000).catch(function () { });
+      ready.then(function () { return within(api('card_status', { order: order, t: t }), 10000); }).then(function (r) {
+        if (!r.pending) { try { history.replaceState(null, '', location.pathname); } catch (x) { } }
+        if (r.settling) {   // paid; the other confirmation (Square's notice) is sending the email right now
+          $('#done').innerHTML = '<h2>Thank you' + (r.first ? ', ' + esc(r.first) : '') + '!</h2><p>Your card payment went through. Your email is on its way to <b>' + esc(r.email || 'you') + '</b>.</p>' +
+            '<p>If you didn\'t get your email, please email us at <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a>.</p><p>' + back + '</p>';
+          return show('done');
+        }
+        if (!r.pending) return done(kindAction[r.kind] || 'order', r);
+        if (tries < MAX_TRIES) return setTimeout(check, 4000);
+        stillConfirming();
+      }, function (x) {
+        if (x.net) { if (tries < MAX_TRIES) return setTimeout(check, 4000); return stillConfirming(); }   // no answer: never a reason to pay again
+        $('#done').innerHTML = '<h2>We could not check the payment</h2><p>' + esc(x.message) + '</p><p>' + back + '</p>';
+      });
+    }
+    $('#done').innerHTML = '<h2>Checking your card payment…</h2><p>One moment, please. Do not pay again.</p><p>' + back + '</p>'; show('done');
+    check();
   }
   // direct links for the website buttons: ?p=buy (Get tickets) and ?p=donate
   // Get tickets is the page that opens by default
