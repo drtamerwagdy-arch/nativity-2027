@@ -2538,7 +2538,8 @@ var Core = (function () {
     'receipt', 'address', 'city', 'postal', 'note', 'submit_id', 'emailed', 'token', 'business', 'website', 'logo', 'shown', 'ad_text',
     'proof_hash',   // fingerprint of the uploaded receipt, so the same one cannot be used twice (Tamer 2026-09-24)
     'show_as', 'silent',   // sponsors: how they want their name shown; Y = silent sponsor, never shown (Tamer 2026-09-25)
-    'card_fee', 'card_ref', 'card_link'];   // Square card payments (2026-09-25): the fee the buyer added, Square's order id, its payment page
+    'card_fee', 'card_ref', 'card_link',   // Square card payments (2026-09-25): the fee the buyer added, Square's order id, its payment page
+    'sends'];   // gift tickets sent to people the buyer knows (Tamer 2026-11-28): JSON [{email, phone, n, tickets, sent}], see readSends
   var MEMBER_COLS = ['id', 'name', 'key', 'active', 'created'];
   var HANDOVER_COLS = ['id', 'created', 'member_id', 'name', 'amount', 'note'];
   // announcements for the congregation app (Tamer 2026-09-29: "for announcement for updates"): posted from the dashboard,
@@ -2635,6 +2636,45 @@ var Core = (function () {
     s.next_gift = n; env.setSetting('next_gift', n);
     return out;
   }
+  // ---------- gift tickets (Tamer 2026-11-28) ----------
+  // "Gift tickets" is its own line on the form, then "Who gets them?": "Someone I know" (one or more people, each by email and/or
+  // mobile, each with how many; his words: "gift shouldn't ask for their name") or "Leave it to our team" (gift_qty, the 901+ gift
+  // numbers, as before; it replaces "Gift a seat to a senior"). Tickets for someone the buyer knows are ordinary e-tickets (1001+),
+  // kept in `tickets` with the buyer's own, so seats, the door check and voids work as before; `sends` (JSON) says which numbers went
+  // to whom. Each person gets only their own tickets; the buyer gets NO copy of them (his word), only a list of who got how many.
+  var SENDS_MAX = 10;
+  function readSends(env, s, p) {
+    var raw = p.sends;
+    if (typeof raw === 'string') { try { raw = raw ? JSON.parse(raw) : []; } catch (x) { throw err('Please check the gift tickets.'); } }
+    if (!raw) return [];
+    if (!Array.isArray(raw)) throw err('Please check the gift tickets.');
+    if (raw.length > SENDS_MAX) throw err('Gift tickets can go to at most ' + SENDS_MAX + ' people in one order.');
+    var textOK = smsOn(env, s);
+    return raw.map(function (x, i) {
+      x = x || {};
+      var who = 'Gift tickets, person ' + (i + 1) + ': ', email = str(x.email).toLowerCase(), ph = str(x.phone), cell = ph ? mobile(ph) : '', n = Math.floor(num(x.n));
+      if (!email && !ph) throw err(who + 'please add their email or mobile number.');
+      if (email && !validEmail(email)) throw err(who + 'please check the email.');
+      if (ph && !cell) throw err(who + 'please check the mobile number (10 digits).');
+      if (cell && !textOK) throw err(who + 'tickets cannot go by text right now. Please give their email.');
+      if (n < 1) throw err(who + 'please choose how many tickets.');
+      return { email: email, phone: cell, n: n };
+    });
+  }
+  function sendsCount(sends) { return sends.reduce(function (t, x) { return t + num(x.n); }, 0); }
+  function sendsOf(e) { try { var a = JSON.parse(str(e.sends) || '[]'); return Array.isArray(a) ? a : []; } catch (x) { return []; } }
+  function sentNumbers(e) { var out = []; sendsOf(e).forEach(function (x) { out = out.concat(list(x.tickets)); }); return out; }
+  function ownNumbers(e) { var sent = sentNumbers(e); return list(e.tickets).filter(function (n) { return sent.indexOf(n) < 0; }); }
+  // the numbers just taken: the buyer's own first (own of them), then each person's, in order
+  function giveOut(sends, nums, own) {
+    var i = own;
+    return sends.map(function (x) { var y = { email: x.email, phone: x.phone, n: num(x.n), tickets: nums.slice(i, i + num(x.n)).join(', ') }; i += num(x.n); return y; });
+  }
+  function showCell(c) { var d = str(c).replace(/^\+1/, ''); return d.length === 10 ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : str(c); }
+  function sendHow(x) { return [x.email ? 'by email to ' + x.email : '', x.phone ? 'by text to ' + showCell(x.phone) : ''].filter(Boolean).join(' and '); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function teamGiftLine(n) { return 'Your ' + plural(n, 'gift ticket') + ' will go to a family chosen by our team. Thank you.'; }
+
   function orderCode(env, s) {
     var n = num(s.next_order) || 1; env.setSetting('next_order', n + 1);
     return 'WW27-' + ('000' + n).slice(-4);
@@ -2813,7 +2853,10 @@ var Core = (function () {
           (demo ? '<div style="width:220px;height:220px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#f3f3f3 0 8px,#e6e6e6 8px 16px);border:2px solid #C0392B;color:#C0392B;font:bold 24px Arial,sans-serif">DEMO<br>no code</div>' : qrImg(env, cids, 'd' + n, 'WW27-T' + n, 220)) + '<div style="font-family:Arial,sans-serif;font-size:14px;font-weight:bold;margin-top:6px">' + (demo ? 'DEMO ' : 'No. ') + n + '</div></div>';
       }).join('') + '</div>';
   }
-  function ticketsEmail(env, s, e, numbers, gifts, opening, subjectPre) {
+  function ticketsEmail(env, s, e, numbers, gifts, opening, subjectPre, o) {
+    // o (Tamer 2026-11-28, gift tickets): { to, hello, subject, noReceipt, sends } for a person the buyer sent tickets to, and the
+    // list of who got the buyer's gift tickets in the buyer's own email
+    o = o || {};
     // Layout approved by Tamer 2026-09-29 (Cowork test e-mails "combined design" / "final design"): opening line, YOUR TICKETS · NO. …,
     // one gold box with the save tip and (when passes go out) the Apple Wallet tip, the phone-shaped tickets, door line, WHEN / WHERE,
     // calendar buttons, tax-receipt line, "We are excited to welcome you." and the team sign-off. No donation/ref row (Tamer: not needed).
@@ -2831,10 +2874,10 @@ var Core = (function () {
     });
     if (passes && /are below\.<\/p>$|are below\.$/.test(opening)) opening = opening.replace(/are below\./, 'are below and attached.');
     // wording set by Tamer 2026-09-24 / 2026-09-29 ("you can"); none for people who declined
-    var receiptLine = e.receipt === 'N' ? '' : 'You can get a tax receipt for your donations.';
+    var receiptLine = e.receipt === 'N' || o.noReceipt ? '' : 'You can get a tax receipt for your donations.';
     var html = shell(
       (demo ? '<p style="background:#FDECEA;border:2px solid #C0392B;border-radius:8px;padding:10px 12px;color:#8A1C12"><b>DEMO ONLY.</b> These are not real tickets and nothing was recorded. This shows what a buyer receives.</p>' : '') +
-      '<p style="margin:0 0 14px 0">Dear ' + esc(e.first) + ',</p><p style="margin:0 0 18px 0">' + opening + '</p>' +
+      '<p style="margin:0 0 14px 0">' + (o.hello ? esc(o.hello) : 'Dear ' + esc(e.first) + ',') + '</p><p style="margin:0 0 18px 0">' + opening + '</p>' +
       '<p style="' + LABEL + 'margin:18px 0 10px;text-align:center">YOUR TICKET' + (numbers.length > 1 ? 'S' : '') + ' · ' + (demo ? numbers.map(lab).join(', ') : 'NO. ' + numbers.join(', ')) + '</p>' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px"><tr><td align="center">' +
         '<div style="display:inline-block;background:#FFF6E3;border:1px solid #C8843A;border-radius:10px;padding:10px 16px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#0B1530;text-align:left">' +
@@ -2846,7 +2889,8 @@ var Core = (function () {
       // Demo and printed-ticket copies keep it (their pictures have only the small code).
       (numbers.some(function (n) { return Number(n) < 1000 || demo; }) ? doorCodes(env, cids, numbers, demo) : '') +
       '<p style="font-size:17px;margin:0 0 14px 0">' + (numbers.length > 1 ? 'Show them on your phone at the door or print them. Each ticket is one seat.' : 'Show it on your phone at the door or print it.') + '</p>' +
-      (gifts.length ? '<p style="font-size:17px;margin:0 0 14px 0">Your ' + gifts.length + ' gifted seat' + (gifts.length > 1 ? 's' : '') + ' will be given quietly to a senior. Thank you.</p>' : '') +
+      (o.sends && o.sends.length ? sentListHtml(o.sends) : '') +
+      (gifts.length ? '<p style="font-size:17px;margin:0 0 14px 0">' + teamGiftLine(gifts.length) + '</p>' : '') +
       '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:17px">' +
       '<tr><td style="padding:8px 0;border-top:1px solid #eee3cf"><span style="' + LABEL + '">WHEN</span><br>' + EVENT.when + '</td></tr>' +
       '<tr><td style="padding:8px 0;border-top:1px solid #eee3cf;border-bottom:1px solid #eee3cf"><span style="' + LABEL + '">WHERE</span><br>' + EVENT.where + ' · <a href="' + EVENT.map + '" style="color:#8E2226">map</a></td></tr></table>' +
@@ -2860,7 +2904,7 @@ var Core = (function () {
     if (String(s.tickets_pdf).toUpperCase() === 'Y') { var pdf = ticketsPdf(env, e, numbers, cids, demo); if (pdf) atts.push(pdf); }   // the tickets as a PDF too, when switched on
     if (passes) numbers.forEach(function (n) { atts.push(walletPass(env, s, e, n)); });   // and one Apple Wallet pass per ticket
     ticketsEmail.missing = missing;   // read by finishSale: a ticket without its picture in Drive is flagged for the team (2026-09-26)
-    env.mail({ to: e.email, subject: (subjectPre || '') + (demo ? 'DEMO · ' : '') + 'Your tickets · Nativity Celebration 2027 (' + (demo ? numbers.map(lab).join(', ') : 'No. ' + numbers.join(', ')) + ')', html: html, inline: cids, attachments: atts, replyTo: s.team_email, name: s.from_name });
+    env.mail({ to: o.to || e.email, subject: (subjectPre || '') + (demo ? 'DEMO · ' : '') + (o.subject || 'Your tickets') + ' · Nativity Celebration 2027 (' + (demo ? numbers.map(lab).join(', ') : 'No. ' + numbers.join(', ')) + ')', html: html, inline: cids, attachments: atts, replyTo: s.team_email, name: s.from_name });
   }
 
   // ---------- one ticket picture to save (Tamer 2026-09-25) ----------
@@ -2956,18 +3000,65 @@ var Core = (function () {
   }
   function entryKey(env, id) { return env.sign('entry-' + id); }
   function ticketsLink(env, s, e) { return siteUrl(s) + 'ticket/?e=' + encodeURIComponent(e.id) + '&k=' + entryKey(env, e.id); }
-  function ticketsText(env, s, e) { return textBody(s, list(e.tickets).length, ticketsLink(env, s, e)); }
-  function textBody(s, n, link) {
+  function ticketsText(env, s, e) { return textBody(s, ownNumbers(e).length, ticketsLink(env, s, e)); }
+  function textBody(s, n, link, from) {   // from: the buyer's name, when the tickets are a gift from them (Tamer 2026-11-28)
     // one fact a line and every link on a line of its own (Tamer 2026-11-21, on his first real text: "can you align the 1st
     // message better"): on a phone the long addresses used to break in the middle of a sentence
     return 'St. Mina Calgary, Wonder Worker Art Team\n' +
-      'Your ' + (n > 1 ? n + ' tickets' : 'ticket') + ' for the Nativity Celebration\n' +
+      (from ? from + ' sent you ' + (n > 1 ? n + ' tickets' : 'a ticket') : 'Your ' + (n > 1 ? n + ' tickets' : 'ticket')) + ' for the Nativity Celebration\n' +
       'Saturday, January 30, 2027, 3:00 PM\n\n' +
       'Press the link to open your ticket' + (n > 1 ? 's' : '') + ' and add ' + (n > 1 ? 'them' : 'it') + ' to Apple Wallet (for iPhones):\n' + link + '\n\n' +   // his words, 21 Nov
       'Location: Bert Church LIVE Theatre, Airdrie\n' + siteUrl(s) + 'map\n\n' +
       'Add to calendar:\n' + siteUrl(s) + 'calendar\n\n' +
       'Please do not reply to this number.\nFor help, send us an email at artteam@stminacalgary.ca';
   }
+  // ---------- gift tickets to people the buyer knows: sending (Tamer 2026-11-28) ----------
+  function giftKey(env, id, i) { return env.sign('entry-' + id + '-' + i); }
+  function giftLink(env, s, e, i) { return siteUrl(s) + 'ticket/?e=' + encodeURIComponent(e.id) + '&r=' + i + '&k=' + giftKey(env, e.id, i); }
+  function buyerName(e) { return str((e.first || '') + ' ' + (e.last || '')) || 'A friend'; }
+  // a person's tickets carry no name: not the buyer's (the Wallet pass would show it) and not theirs (never asked)
+  function giftEntry(e, x) { return { id: e.id, first: '', last: '', email: x.email, order_code: e.order_code, receipt: 'N', kind: 'order' }; }
+  function sentListHtml(sends) {
+    return '<p style="font-size:17px;margin:0 0 6px 0">Your gift tickets were sent:</p><ul style="font-size:17px;margin:0 0 10px 0;padding-left:22px">' +
+      sends.map(function (x) { return '<li>' + esc(plural(num(x.n), 'ticket') + ', ' + sendHow(x)) + '</li>'; }).join('') + '</ul>' +
+      '<p style="font-size:15px;color:#5B6477;margin:0 0 14px 0">Their tickets are not copied here. If someone did not get theirs, email ' +
+      'artteam@stminacalgary.ca and we will send them again.</p>';
+  }
+  // the buyer kept no ticket of their own: a thank-you that lists where the gift tickets went
+  function giftsOnlyEmail(env, s, e, opening, sends, gifts) {
+    var receiptLine = e.receipt === 'N' ? '' : 'You can get a tax receipt for your donations.';
+    env.mail({ to: e.email, subject: 'Your gift tickets · Nativity Celebration 2027 (' + e.order_code + ')', name: s.from_name, replyTo: s.team_email,
+      html: shell('<p style="margin:0 0 14px 0">Dear ' + esc(e.first) + ',</p><p style="margin:0 0 18px 0">' + opening + '</p>' +
+        (sends.length ? sentListHtml(sends) : '') +
+        (gifts ? '<p style="font-size:17px;margin:0 0 14px 0">' + teamGiftLine(gifts) + '</p>' : '') +
+        (receiptLine ? '<p style="font-size:17px;margin:14px 0 0 0">' + receiptLine + '</p>' : '') + signOff(), true) });
+  }
+  // each person gets their own tickets by email and/or text; what failed comes back as reasons for the team (the sale stands)
+  function sendGifts(env, s, e, sends) {
+    var reasons = [], from = buyerName(e), changed = false;
+    sends.forEach(function (x, i) {
+      var nums = list(x.tickets); if (!nums.length) return;
+      if (x.email) {
+        try {
+          ticketsEmail(env, s, giftEntry(e, x), nums, [], esc(from) + ' got ' + (nums.length > 1 ? 'these tickets' : 'this ticket') + ' for you. ' +
+            (nums.length > 1 ? 'Your tickets are below.' : 'Your ticket is below.'), '', { to: x.email, hello: 'Hello,', subject: from + ' sent you ' + plural(nums.length, 'ticket'), noReceipt: true });
+          if (ticketsEmail.missing && ticketsEmail.missing.length) reasons.push('no picture in Drive for gift ticket ' + ticketsEmail.missing.join(', ') + ' (sent to ' + x.email + '): upload it and resend');
+          x.emailed = env.now().toISOString(); changed = true;
+        } catch (y) { reasons.push('the gift tickets email to ' + x.email + ' failed (' + y.message + '): send ticket ' + nums.join(', ') + ' again'); }
+      }
+      if (x.phone) {
+        if (!smsOn(env, s)) reasons.push('texts are off, so gift ticket ' + nums.join(', ') + ' did not go to ' + showCell(x.phone) + ': send it another way');
+        else try {
+          env.sms(x.phone, textBody(s, nums.length, giftLink(env, s, e, i), from), mobile(s.sms_from));
+          x.texted = env.now().toISOString(); changed = true;
+          if (picturesOn(env, s)) try { ticketsPictures(env, s, x.phone, nums); } catch (y) { env.log('gift pictures ' + e.order_code + ': ' + y.message); }
+        } catch (y) { reasons.push('the gift tickets text to ' + showCell(x.phone) + ' did not go out (' + y.message + '): send ticket ' + nums.join(', ') + ' another way'); }
+      }
+    });
+    if (changed) try { env.update('entries', e.id, { sends: JSON.stringify(sends) }); e.sends = JSON.stringify(sends); } catch (y) { env.log('sends not saved ' + e.order_code + ': ' + y.message); }
+    return reasons;
+  }
+
   // The page behind the text's link: which tickets this sale holds (each with its own signed key, as in the tickets email)
   function ticketsList(env, p) {
     // Tamer's test text (2026-11-21: "actually looking but clearly saying test and not counted"): the DEMO pictures, stamped
@@ -2978,12 +3069,13 @@ var Core = (function () {
       for (var i = 1; i <= q; i++) demo.push({ n: 'demo-' + ('0' + i).slice(-2), k: ticketKey(env, 'demo-' + ('0' + i).slice(-2)) });
       return { ok: true, test: true, tickets: demo, wallet: walletOn(env, settings(env)) };
     }
-    var id = str(p.e);
-    if (!id || str(p.k) !== entryKey(env, id)) throw err('This link is not valid. Please email artteam@stminacalgary.ca and we will send your tickets again.');
+    var id = str(p.e), r = str(p.r);   // r: one person's gift tickets (Tamer 2026-11-28), with its own key
+    if (!id || (r && !/^\d{1,2}$/.test(r)) || str(p.k) !== (r ? giftKey(env, id, r) : entryKey(env, id))) throw err('This link is not valid. Please email artteam@stminacalgary.ca and we will send your tickets again.');
     var e = env.list('entries').filter(function (x) { return String(x.id) === id; })[0];
     if (!e) throw err('Your tickets are not ready yet. Please try again in a minute.');   // the sheet can be a moment behind a sale just made
-    if (e.status === 'void' || e.status === 'refunded' || !list(e.tickets).length) throw err('These tickets are no longer valid. Please email artteam@stminacalgary.ca.');
-    return { ok: true, tickets: list(e.tickets).map(function (n) { return { n: String(n), k: ticketKey(env, n) }; }), wallet: walletOn(env, settings(env)) };
+    var nums = r ? list((sendsOf(e)[Number(r)] || {}).tickets) : ownNumbers(e);   // the buyer's link never shows the tickets given away
+    if (e.status === 'void' || e.status === 'refunded' || !nums.length) throw err('These tickets are no longer valid. Please email artteam@stminacalgary.ca.');
+    return { ok: true, tickets: nums.map(function (n) { return { n: String(n), k: ticketKey(env, n) }; }), wallet: walletOn(env, settings(env)) };
   }
   // One Apple Wallet pass, asked for by the ticket page (the same pass the tickets email attaches)
   function ticketPass(env, p) {
@@ -2994,6 +3086,7 @@ var Core = (function () {
     if (/^demo-/.test(n)) return { ok: true, name: 'Apple Wallet - DEMO ticket.pkpass', pass: env.dataUri(walletPass(env, s, { first: 'Test', last: 'Only' }, Number(n.slice(5)), true)) };   // a pass that says TEST
     var e = env.list('entries').filter(function (x) { return x.status !== 'void' && x.status !== 'refunded' && list(x.tickets).indexOf(Number(n)) > -1; })[0];
     if (!e) throw err('This ticket is no longer valid. Please email artteam@stminacalgary.ca.');
+    if (sentNumbers(e).indexOf(Number(n)) > -1) e = giftEntry(e, {});   // a gift ticket's pass carries no name
     return { ok: true, name: 'Apple Wallet - Ticket ' + n + '.pkpass', pass: env.dataUri(walletPass(env, s, e, Number(n))) };
   }
   // Every pass of one sale in ONE file (Tamer 2026-11-21, after his test: "no option to add all pass to wallet, has to do them one
@@ -3002,6 +3095,7 @@ var Core = (function () {
     var L = ticketsList(env, p), s = settings(env);   // the same checks as the page's list: the link's own key, not void
     if (!walletOn(env, s) || !env.walletBundle) throw err('Apple Wallet tickets are not available right now. Your ticket picture works at the door.');
     var e = L.test ? { first: 'Test', last: 'Only' } : env.list('entries').filter(function (x) { return String(x.id) === str(p.e); })[0];
+    if (!L.test && str(p.r)) e = giftEntry(e, {});   // a gift ticket's pass carries no name (Tamer 2026-11-28)
     var passes = L.tickets.map(function (t, i) { return L.test ? walletPass(env, s, e, i + 1, true) : walletPass(env, s, e, Number(t.n)); });
     return { ok: true, count: passes.length, passes: env.dataUri(env.walletBundle(passes, 'Nativity 2027 tickets.pkpasses')) };
   }
@@ -3043,7 +3137,7 @@ var Core = (function () {
   function teamAlert(env, s, e, reasons, what) {
     var html = shell('<p><b>Please check personally:</b> ' + esc(what) + '</p><ul>' + reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' +
       '<table style="border-collapse:collapse;font-size:15px">' +
-      [['Name', e.first + ' ' + e.last], ['Email', e.email], ['Phone', e.phone], ['Tickets', e.tickets], ['Gift seats', e.gift_numbers ? String(list(e.gift_numbers).length) : ''], ['Amount', money(e.amount) + ' · ' + e.method],
+      [['Name', e.first + ' ' + e.last], ['Email', e.email], ['Phone', e.phone], ['Tickets', e.tickets], ['Sent to', sendsOf(e).map(function (x) { return plural(num(x.n), 'ticket') + ' (' + (x.tickets || 'no numbers yet') + ') ' + sendHow(x); }).join('; ')], ['Gift tickets (team)', e.gift_numbers ? String(list(e.gift_numbers).length) : ''], ['Amount', money(e.amount) + ' · ' + e.method],
         ['Order', e.order_code], ['Proof', e.proof ? '<a href="' + esc(e.proof) + '">open screenshot</a>' : 'none kept']]
         .filter(function (r) { return str(r[1]); })
         .map(function (r) { return '<tr><td style="padding:2px 12px 2px 0;color:#7A6A5A">' + r[0] + '</td><td>' + (r[0] === 'Proof' ? r[1] : esc(r[1])) + '</td></tr>'; }).join('') +
@@ -3063,6 +3157,7 @@ var Core = (function () {
     // keeping less: old screenshots and last year's details go, at most once every 6 hours, whenever anyone opens the page (2026-11-10)
     try { if (env.throttle && env.throttle('tidy', 21600)) tidy(env, s); } catch (x) { env.log('tidy: ' + (x.stack || x)); }
     return { suggested: num(s.suggested), etransfer: s.etransfer_email, seatsLeft: Math.max(0, seatsLeft(env, s)), open: salesOpen(env, s), event: EVENT, form: formToken(env),
+      text: smsOn(env, s), sendsMax: SENDS_MAX,   // gift tickets by text to people the buyer knows (Tamer 2026-11-28): the page shows the mobile box only when texts are on
       bookingMax: num(s.booking_max), minTable: String(s.min_table), orderMax: num(s.order_max), holdDays: num(s.hold_days),
       tiers: String(s.sponsor_tiers).split(/[\s,]+/).map(Number).filter(Boolean), sponsors: sponsorsShown(env),
       card: squareOn(env, s) ? { pct: num(s.square_fee_pct), fixed: num(s.square_fee_fixed) } : null, sponsorAd: num(s.sponsor_ad_value),
@@ -3084,7 +3179,7 @@ var Core = (function () {
   // The team page has no minimum.
   function minimumFor(s, qty, gq) {
     var t = String(s.min_table).split(/[\s,]+/).map(Number).filter(function (n) { return n > 0; });
-    var own = qty <= t.length ? t[qty - 1] : num(s.suggested) * qty;
+    var own = qty < 1 ? 0 : qty <= t.length ? t[qty - 1] : num(s.suggested) * qty;   // 0 own tickets: all of them gifts (Tamer 2026-11-28)
     return Math.max(own, 0) + num(s.suggested) * gq;
   }
   function formToken(env) { var ts = String(env.now().getTime()); return ts + '.' + env.sign(ts); }
@@ -3123,7 +3218,8 @@ var Core = (function () {
     return { ok: true, demo: true, tickets: nums.map(function (n) { return 'DEMO ' + n; }), gift_count: 0, amount: e.amount, first: who.first, email: who.email };
   }
   function outcome(e, checked, extra) {
-    var r = { ok: true, id: e.id, tickets: list(e.tickets), gift_count: list(e.gift_numbers).length, order: e.order_code, amount: num(e.amount), first: e.first, email: e.email,
+    var r = { ok: true, id: e.id, tickets: ownNumbers(e), gift_count: list(e.gift_numbers).length, order: e.order_code, amount: num(e.amount), first: e.first, email: e.email,
+      sent: sendsOf(e).map(function (x) { return { n: num(x.n), email: x.email || '', phone: x.phone ? showCell(x.phone) : '' }; }),
       contact: checked && checked.status !== 'ok' && checked.status !== 'none' };
     for (var k in extra || {}) r[k] = extra[k];
     return r;
@@ -3136,31 +3232,38 @@ var Core = (function () {
     antiSpam(env, p);
     var s = settings(env), who = person(p);
     if (!salesOpen(env, s)) throw err('Ticket sales are closed.');
-    var qty = Math.floor(num(p.qty)), gq = Math.floor(num(p.gift_qty)), amount = num(p.amount);
-    if (qty < 1 || qty > num(s.order_max)) throw err('Please choose between 1 and ' + num(s.order_max) + ' tickets.');
-    if (gq < 0 || gq > num(s.order_max)) throw err('Gift seats: 0 to ' + num(s.order_max) + '.');
+    // qty: the buyer's own tickets (0 allowed when everything is a gift, Tamer 2026-11-28); gift_qty: gift tickets our team gives;
+    // sends: gift tickets for people the buyer knows. Older pages and apps send only qty and gift_qty, as before.
+    var qty = Math.floor(num(p.qty)), gq = Math.floor(num(p.gift_qty)), amount = num(p.amount), sends = readSends(env, s, p), sn = sendsCount(sends);
+    if (qty < 0 || gq < 0 || qty + gq + sn < 1 || qty + gq + sn > num(s.order_max)) throw err('Please choose between 1 and ' + num(s.order_max) + ' tickets in all.');
+    if (gq && sn) throw err('Please choose who gets the gift tickets: someone you know, or our team.');
     if (!(amount > 0)) throw err('Please enter your donation amount.');
-    var least = minimumFor(s, qty, gq);
-    if (amount + 0.001 < least) throw err('The minimum donation for ' + qty + ' ticket' + (qty > 1 ? 's' : '') + (gq ? ' and ' + gq + ' gifted seat' + (gq > 1 ? 's' : '') : '') + ' is ' + money(least) + '.');
+    var least = minimumFor(s, qty, gq + sn), gifts = gq + sn;
+    if (amount + 0.001 < least) throw err('The minimum donation for ' + [qty ? plural(qty, 'ticket') : '', gifts ? plural(gifts, 'gift ticket') : ''].filter(Boolean).join(' and ') + ' is ' + money(least) + '.');
+    var reg = qty + sn;   // the e-tickets this order takes (the buyer's own and the ones sent to people they know)
+    var sendsField = sends.length ? JSON.stringify(sends) : '';
     if (/cash/i.test(p.method)) {
+      if (sn) throw err('Gift tickets for someone you know need e-Transfer or card.');
       if (qty > num(s.booking_max)) throw err('Pay-in-cash bookings are up to ' + num(s.booking_max) + ' tickets. For more, please pay by e-Transfer or ask a team member.');
       var open = pendingHolds(env, s).filter(function (e) { return e.email === who.email; })[0];
       if (open) throw err('You already have a booking (' + open.order_code + ') waiting for payment. Please pay that one first. The code is in your email.');
       return book(env, s, who, qty, gq, amount, p);
     }
-    if (/card/i.test(p.method)) return cardStart(env, s, who, p, { kind: 'order', qty: qty, gift_qty: gq, amount: amount }, qty + ' ticket' + (qty > 1 ? 's' : ''), '');
+    if (/card/i.test(p.method)) return cardStart(env, s, who, p, { kind: 'order', qty: reg, gift_qty: gq, amount: amount, sends: sendsField }, plural(reg + gq, 'ticket'), '');
     var method = /cheque/i.test(p.method) ? 'Cheque' : 'e-Transfer';
     p.proofText = readProofText(env, p);   // the slow reading of the screenshot, before the lock (2026-09-26)
     return env.lock(function () {
       s = settings(env);   // fresh inside the lock: the counters as they are now (2026-09-26)
       var again = seenBefore(env, p, function (a) { return outcome(a, { status: a.proof_status }); }); if (again) return again;   // same request sent twice
-      if (!fits(env, s, qty, gq)) throw err('Sorry, only ' + Math.max(0, seatsLeft(env, s)) + ' seats are left. You can join the waitlist.');
+      if (!fits(env, s, reg, gq)) throw err('Sorry, only ' + Math.max(0, seatsLeft(env, s)) + ' seats are left. You can join the waitlist.');
       var code = orderCode(env, s);
       p.nameForFile = code + ' - ' + who.last + ' - ' + money(amount);
       var checked = checkProof(env, p, amount);
-      var e = mk(env, who, { kind: 'order', qty: qty, gift_qty: gq, amount: amount, method: method, order_code: code, submit_id: str(p.submit_id),
+      var e = mk(env, who, { kind: 'order', qty: reg, gift_qty: gq, amount: amount, method: method, order_code: code, submit_id: str(p.submit_id),
         interac_ref: checked.facts.ref || '', proof: checked.url, proof_hash: checked.hash, proof_status: checked.status, flags: checked.reasons.join(' | ') });
-      e.tickets = take(env, s, qty).join(', ');
+      var nums = take(env, s, reg);
+      e.tickets = nums.join(', ');
+      if (sends.length) e.sends = JSON.stringify(giveOut(sends, nums, qty));
       e.gift_numbers = gq ? takeGift(env, s, gq).join(', ') : '';
       e.status = checked.status === 'ok' ? 'ok' : 'flagged';
       env.append('entries', e);
@@ -3225,12 +3328,18 @@ var Core = (function () {
   }
   function finishSale(env, s, e, opening, reasons, what) {
     lowSeatsCheck(env, s);
+    var own = ownNumbers(e), sends = sendsOf(e), gifts = list(e.gift_numbers);
     if (e.email) {
       try {
-        ticketsEmail(env, s, e, list(e.tickets), list(e.gift_numbers), opening); env.update('entries', e.id, { emailed: env.now().toISOString() });
+        ticketsEmail.missing = [];
+        // the buyer's own tickets only; the gift tickets go to their people, never copied here (Tamer 2026-11-28)
+        if (own.length) ticketsEmail(env, s, e, own, gifts, opening, '', { sends: sends });
+        else giftsOnlyEmail(env, s, e, opening.replace(/\s*Your tickets are below\.\s*$/, ''), sends, gifts.length);
+        env.update('entries', e.id, { emailed: env.now().toISOString() });
         if (ticketsEmail.missing && ticketsEmail.missing.length) reasons = reasons.concat(['no picture in Drive for ticket ' + ticketsEmail.missing.join(', ') + ': the email went out with the door code only; upload the picture (tickets/render.py + tools/upload_files.py) and resend']);
       } catch (x) { reasons = reasons.concat(['tickets email failed: ' + x.message]); }
     }
+    if (sends.length) reasons = reasons.concat(sendGifts(env, s, e, sends));
     if (reasons.length) {
       env.update('entries', e.id, { status: 'flagged', flags: reasons.join(' | ') }); e.status = 'flagged';
       try { teamAlert(env, s, e, reasons, what); } catch (x) { env.log('team alert failed: ' + x.message); }
@@ -3247,7 +3356,8 @@ var Core = (function () {
       var what = e.kind === 'donation' ? 'donation' : e.kind === 'sponsor' ? 'sponsorship' + (e.silent === 'Y' ? ' (silent)' : '') : n + ' ticket' + (n === 1 ? '' : 's');
       var rows = [['Name', who], ['Email', e.email], ['For', what + (e.kind === 'sponsor' && e.business ? ' · ' + e.business : '')],
         ['Amount', money(e.amount) + (num(e.card_fee) ? ' (+ card fee ' + money(e.card_fee) + ', covered by the buyer)' : /card/i.test(e.method) || isTap(e.method) ? ' (card fee not covered: the church pays it)' : '')], ['Paid by', e.method],
-        ['Tickets', [e.tickets, e.gift_numbers ? 'gift seats ' + e.gift_numbers : ''].filter(Boolean).join(' · ')], ['Reference', e.order_code], ['Recorded by', e.recorded_by],
+        ['Tickets', [e.tickets, e.gift_numbers ? 'gift tickets for the team to give ' + e.gift_numbers : ''].filter(Boolean).join(' · ')],
+        ['Sent to', sendsOf(e).map(function (x) { return plural(num(x.n), 'ticket') + ' ' + sendHow(x); }).join('; ')], ['Reference', e.order_code], ['Recorded by', e.recorded_by],
         ['Status', e.status === 'flagged' ? 'needs a look (see the "Check needed" email)' : 'ok']].filter(function (r) { return str(r[1]); });
       env.mail({ to: to, subject: 'Payment · ' + money(e.amount) + ' · ' + (who || 'no name') + ' · ' + what + (e.order_code ? ' · ' + e.order_code : ''), name: 'Nativity payments', replyTo: e.email || s.team_email,
         html: shell('<table style="border-collapse:collapse;font-size:15px">' + rows.map(function (r) { return '<tr><td style="padding:3px 14px 3px 0;color:#7A6A5A">' + r[0] + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>') });
@@ -3410,7 +3520,11 @@ var Core = (function () {
       var reasons = [], patch = { status: 'ok', proof_status: 'card' };
       try {   // if this fails before the row is settled, the mark is undone so the next check can try again (2026-09-26)
         if (e.kind === 'order') {
-          if (fits(env, s, num(e.qty), num(e.gift_qty))) { patch.tickets = take(env, s, num(e.qty)).join(', '); patch.gift_numbers = num(e.gift_qty) ? takeGift(env, s, num(e.gift_qty)).join(', ') : ''; }
+          if (fits(env, s, num(e.qty), num(e.gift_qty))) {
+            var got = take(env, s, num(e.qty)), sd = sendsOf(e);
+            patch.tickets = got.join(', '); patch.gift_numbers = num(e.gift_qty) ? takeGift(env, s, num(e.gift_qty)).join(', ') : '';
+            if (sd.length) patch.sends = JSON.stringify(giveOut(sd, got, num(e.qty) - sendsCount(sd)));   // gift tickets for people the buyer knows (2026-11-28)
+          }
           else { patch.status = 'flagged'; reasons.push('paid by card, but the seats ran out before Square confirmed: please refund in Square or find seats'); }
         }
         env.update('entries', e.id, patch);
@@ -3500,7 +3614,7 @@ var Core = (function () {
         due.slice(0, 60)
           .forEach(function (e) {
             if (e.proof) try { if (env.deleteProof) env.deleteProof(e.proof); } catch (x) { env.log('file not deleted (' + e.order_code + '): ' + x); }
-            env.update('entries', e.id, { first: '-', last: '-', email: '-', phone: '', address: '', city: '', postal: '', proof: '', token: '' });
+            env.update('entries', e.id, { first: '-', last: '-', email: '-', phone: '', address: '', city: '', postal: '', proof: '', token: '', sends: '' });   // sends: the gift people's emails and mobiles (2026-11-28)
             done.details++;
           });
       }
@@ -3957,6 +4071,7 @@ var Core = (function () {
       s = settings(env);
       var e = env.list('entries').filter(function (x) { return x.id === p.id || (str(p.order) && x.order_code === str(p.order)); })[0];
       if (!e) throw err('Order not found.');
+      if (sendsOf(e).length) throw err('This order has gift tickets sent to other people. Change its numbers in the Sheet by hand.');   // 2026-11-28
       var nums = parseNumbers(p.tickets), used = usedNumbers(env), vo = voided(s);
       if (nums.length !== list(e.tickets).length) throw err('This order has ' + list(e.tickets).length + ' tickets; give that many numbers.');
       nums.forEach(function (n) {
@@ -4107,9 +4222,23 @@ var Core = (function () {
     var s = requireOwner(env, p.key);
     var e = env.list('entries').filter(function (x) { return x.id === p.id; })[0]; if (!e) throw err('Not found.');
     if (p.email) { if (!validEmail(str(p.email))) throw err('Check the email.'); e.email = str(p.email).toLowerCase(); env.update('entries', e.id, { email: e.email }); }
+    // r: one person's gift tickets (Tamer 2026-11-28), again to the same email/mobile or to a corrected one
+    if (str(p.r) !== '') {
+      var sd = sendsOf(e), x = sd[Number(p.r)]; if (!x || !list(x.tickets).length) throw err('No such gift tickets in this order.');
+      if (str(p.to_email)) { if (!validEmail(str(p.to_email).toLowerCase())) throw err('Check the email.'); x.email = str(p.to_email).toLowerCase(); }
+      if (str(p.to_phone)) { if (!mobile(p.to_phone)) throw err('Check the mobile number.'); x.phone = mobile(p.to_phone); }
+      needPictures(env, list(x.tickets));
+      var only = sd.map(function (y, i) { return i === Number(p.r) ? y : { email: '', phone: '', n: y.n, tickets: '' }; });   // send just this one
+      var bad = sendGifts(env, s, e, only);
+      sd[Number(p.r)] = only[Number(p.r)]; env.update('entries', e.id, { sends: JSON.stringify(sd) });
+      if (bad.length) throw err(bad.join(' · '));
+      return { ok: true };
+    }
     if (!e.email) throw err('This sale has no email. Enter one to send the tickets to.');
-    needPictures(env, list(e.tickets));
-    ticketsEmail(env, s, e, list(e.tickets), list(e.gift_numbers), 'Here are your tickets again.');
+    var own = ownNumbers(e);
+    if (!own.length) { giftsOnlyEmail(env, s, e, 'Here is the list of your gift tickets again.', sendsOf(e), list(e.gift_numbers).length); return { ok: true }; }
+    needPictures(env, own);
+    ticketsEmail(env, s, e, own, list(e.gift_numbers), 'Here are your tickets again.', '', { sends: sendsOf(e) });   // never the gift tickets (2026-11-28)
     return { ok: true };
   }
   // Export rows for Hany: columns chosen on the dashboard; env turns them into an .xlsx and emails artteam@.
@@ -4231,7 +4360,7 @@ var Core = (function () {
     live(env).forEach(function (e) { t.total += num(e.amount); t.byMethod[e.method] = (t.byMethod[e.method] || 0) + num(e.amount); t.byKind[e.kind] = (t.byKind[e.kind] || 0) + num(e.amount); });
     var rows = env.list('entries').filter(function (e) { return e.kind !== 'waitlist' && e.kind !== 'booking'; }).map(function (e) {
       return { id: e.id, created: e.created, date: localDate(e.created), kind: e.kind, for: EXPORT_COLS.kind[1](e), status: e.status, first: e.first, last: e.last, email: e.email, phone: e.phone,
-        qty: num(e.qty), gift_qty: num(e.gift_qty), tickets: e.tickets, gift_numbers: e.gift_numbers, amount: num(e.amount), method: e.method, order: e.order_code, interac_ref: e.interac_ref,
+        qty: num(e.qty), gift_qty: num(e.gift_qty), tickets: e.tickets, gift_numbers: e.gift_numbers, sends: e.sends || '', amount: num(e.amount), method: e.method, order: e.order_code, interac_ref: e.interac_ref,
         proof: e.proof, proof_status: e.proof_status, flags: e.flags, recorded_by: e.recorded_by || names[e.member_id] || '', business: e.business, silent: e.silent === 'Y',
         receipt: EXPORT_COLS.receipt[1](e, s), receiptable: receiptable(s, e) };
     });

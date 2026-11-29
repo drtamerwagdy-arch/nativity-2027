@@ -384,7 +384,33 @@ footer .privacy{flex-basis:100%;color:var(--ink);font-weight:700;white-space:now
   #buy>.leftcol .spcta,#buy>.leftcol .spbox{margin-top:0}#buy>.leftcol .spcta{padding:10px 12px}#buy>.leftcol .spcta b{font-size:17px}#buy>.leftcol .spcta span{font-size:12.5px;line-height:1.4;display:block}
   #buy>.leftcol .spbox{padding:11px}#buy>.leftcol .spbox h4{font-size:17px}#buy>.leftcol .spp{font-size:13px;padding:6px 9px}}
 #buy .fgrid{grid-template-columns:1fr}
-/* Get tickets: "Tickets", "Your donation" and "Gift a seat to a senior", their controls the same size, lined up */
+/* Get tickets: "Tickets for me", "Your donation" and "Gift tickets", their controls the same size, lined up */
+/* Gift tickets (Tamer 2026-11-28, his tryout): "Who gets them?" — Someone I know (email and/or mobile, how many) or Leave it to our team */
+#buy [hidden]{display:none!important}   /* the gift parts below set display, which would beat the hidden attribute */
+#buy .gwho{margin:12px 0 0;display:grid;gap:10px}
+#buy .gwho h4{margin:4px 0 0;font:800 17px/1.25 Inter,system-ui,sans-serif;color:var(--ink)}
+#buy .gch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#buy .gch button{text-align:left;border:2px solid var(--fieldline);background:#fff;color:var(--ink);border-radius:12px;padding:12px;cursor:pointer;display:grid;gap:2px;min-height:64px;font-family:Inter,system-ui,sans-serif}
+#buy .gch b{font-size:16px}#buy .gch span{font-size:13.5px;line-height:1.35;color:var(--soft)}
+#buy .gch button[aria-checked=true]{border-color:var(--accent);background:var(--accent-tint)}
+#buy .gch button[aria-checked=true] b::before{content:"\2713  ";color:var(--accent)}
+#buy .gnote{margin:0;font:600 13.5px/1.4 Inter,system-ui,sans-serif;color:var(--soft)}
+#buy .gp{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;display:grid;gap:10px}
+#buy .gp.bad{border-color:#B3261E}
+#buy .gp .gtop{display:flex;justify-content:space-between;align-items:center}#buy .gp .gtop b{font-size:15px}
+#buy .gp .gfields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#buy .gp label{display:grid;gap:4px;font:600 13.5px/1.3 Inter,system-ui,sans-serif;color:var(--soft);min-width:0}
+#buy .gp label input{font:16px Inter,system-ui,sans-serif;padding:11px 12px;border:1px solid var(--fieldline);border-radius:10px;width:100%;box-sizing:border-box}
+#buy .gp .qrow{margin:0}
+#buy .glink{background:none;border:0;color:var(--soft);text-decoration:underline;font:14px Inter,system-ui,sans-serif;cursor:pointer;padding:8px 4px;min-height:40px}
+#buy .gadd{border:2px dashed var(--fieldline);background:transparent;color:var(--accent);font:700 16px Inter,system-ui,sans-serif;border-radius:12px;padding:12px;cursor:pointer;min-height:48px}
+#buy .gcount{font:600 14.5px/1.35 Inter,system-ui,sans-serif;border-radius:10px;padding:8px 12px;background:#FFF6E3}
+#buy .gcount.done{background:#EAF6F0;color:#1F7A55}
+#buy .gcheck{border:2px solid #C8843A;background:#FFF6E3;border-radius:14px;padding:14px;display:grid;gap:10px;margin:0 0 12px}
+#buy .gcheck h4{margin:0;font:800 18px/1.25 Inter,system-ui,sans-serif}
+#buy .gcheck ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#buy .gcheck li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px}#buy .gcheck li b{display:block}
+@media (max-width:560px){#buy .gch,#buy .gp .gfields{grid-template-columns:1fr}}
 #buy .qrow{display:grid;grid-template-columns:270px 172px;align-items:center;gap:14px;margin:6px 0}
 #buy .qrow>span:first-child{min-width:0}
 #buy .big{font:800 20px/1.2 Inter,system-ui,sans-serif;color:var(--ink)}
@@ -652,7 +678,7 @@ footer.site .ver{background:transparent;border-color:rgba(255,255,255,.25);color
     <div class="fgrid">
       <div class="panel2 b-tix">
         <div class="pricenudge" data-pricenudge role="alert" hidden></div>
-        <div class="row qrow"><span class="big">Tickets</span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer tickets">−</button><input name="qty" id="b-qty" type="number" min="1" max="20" value="1" inputmode="numeric" aria-label="Tickets"><button type="button" data-d="1" aria-label="More tickets">+</button></div></div>
+        <div class="row qrow"><span class="big">Tickets for me<small class="sub">For you and the people coming with you</small></span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer tickets for me">−</button><input name="qty" id="b-qty" type="number" min="0" max="20" value="1" inputmode="numeric" aria-label="Tickets for me"><button type="button" data-d="1" aria-label="More tickets for me">+</button></div></div>
         <div class="row qrow don"><span class="big">Your donation</span><div class="money"><b>$</b><input name="amount" id="b-amount" type="text" inputmode="decimal" autocomplete="off" data-money aria-label="Your donation"></div></div>
         <!-- quick amounts (Tamer 2026-09-29, chosen on the tryout page: option C, names set 2): three tiles, Suggested / Supporter /
              Patron per ticket, showing the total for the tickets chosen; tapping fills the box, typing your own amount un-selects -->
@@ -662,9 +688,24 @@ footer.site .ver{background:transparent;border-color:rgba(255,255,255,.25);color
       </div>
       <div class="panel2 b-who"><div data-person></div></div>
       <div class="panel2 b-gift">
-        <div class="row qrow"><span class="big">Gift a seat to a senior<small class="sub" data-giftnote>$20 donation · optional</small></span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer gifted seats">−</button><input name="gift_qty" id="b-gift" type="number" min="0" max="20" value="0" inputmode="numeric" aria-label="Gift a seat to a senior"><button type="button" data-d="1" aria-label="More gifted seats">+</button></div></div>
+        <div class="row qrow"><span class="big">Gift tickets<small class="sub" data-giftnote>$20 donation each · optional</small></span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer gift tickets">−</button><input name="gift_n" id="b-gift" type="number" min="0" max="20" value="0" inputmode="numeric" aria-label="Gift tickets"><button type="button" data-d="1" aria-label="More gift tickets">+</button></div></div>
+        <div class="gwho" data-gwhobox hidden>
+          <h4>Who gets them?</h4>
+          <div class="gch" role="radiogroup" aria-label="Who gets the gift tickets">
+            <button type="button" role="radio" aria-checked="false" data-gwho="known"><b>Someone I know</b><span data-gknownsub>We send the tickets straight to them by email or text</span></button>
+            <button type="button" role="radio" aria-checked="false" data-gwho="team"><b>Leave it to our team</b><span>Our team gifts them to a family who would love to come</span></button>
+          </div>
+          <div class="gwho" data-gknown hidden style="margin:0">
+            <p class="gnote" data-gnote1>For each person, add their email, their mobile number, or both.</p>
+            <div class="gwho" data-gpeople style="margin:0"></div>
+            <div class="gcount" data-gcount></div>
+            <button type="button" class="gadd" data-gadd>+ Add a person</button>
+            <p class="gnote">We send each person their own tickets. They are not copied to you.</p>
+          </div>
+        </div>
       </div>
       <div class="panel2 span2 paypanel">
+        <div class="gcheck" data-gcheck hidden></div>   <!-- "Please check before you pay" (Tamer 2026-11-28) -->
         <h3 class="payh3">Payment method</h3>
         <input type="hidden" name="method" value="e-Transfer">   <!-- no cheque, no pay-in-cash booking online (Tamer 2026-09-25) -->
         <div data-paypanel="Submit and get my tickets"></div>
@@ -749,7 +790,7 @@ footer.site .ver{background:transparent;border-color:rgba(255,255,255,.25);color
     <button class="btn wide" type="submit">Join the waitlist</button>
   </form>
 </main>
-<footer class="site"><span>© 2026 | <b>St. Mina Coptic Orthodox Church</b> | <b>Wonder Worker Art Team</b> | All Rights Reserved | Questions: <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a></span><span class="ver" title="Version of these pages">v1.120</span></footer>
+<footer class="site"><span>© 2026 | <b>St. Mina Coptic Orthodox Church</b> | <b>Wonder Worker Art Team</b> | All Rights Reserved | Questions: <a href="mailto:artteam@stminacalgary.ca">artteam@stminacalgary.ca</a></span><span class="ver" title="Version of these pages">v1.121</span></footer>
 
 <script>/* api(action, payload) → Promise of the server's answer.
    Served by Apps Script: google.script.run. Embedded elsewhere / local demo: POST JSON to WW_API.
@@ -3450,7 +3491,7 @@ var qrcode = function() {
 <script>
 (function () {
   var CFG = { tiers: [300, 400, 500], sponsors: [], suggested: 20, etransfer: 'donations@stminacalgary.ca', seatsLeft: 999, open: true, goal: 10000, raised: 0, givers: 0, bookingMax: 6, minTable: '10,25,45,70', orderMax: 20, holdDays: 10, form: '' };
-  var SNAP = {"t":1795883961060,"goal":10000,"raised":2690,"givers":14,"sponsors":[{"business":"Pixel Architecture","logo":"https://drive.google.com/thumbnail?id=1Nv8ZpN0kba2UOvoOdhHpQzeRbqpvLwGP&sz=w600","website":"www.pixelarch.ca","ad":"Architecture firm for healthcare, commercial and residential projects. Proud to support this community. pixelarch.ca"},{"business":"Tarek Younan","logo":"https://drive.google.com/thumbnail?id=1M3Fu3nrCvaq9Xdb9VEksjVRoLZnIeJOq&sz=w600","website":"https://insurelinehamptons.com/","ad":""}]};   // the goal and sponsors as of the last publish (build.py, tools/snapshot.py; Tamer 2026-11-18)
+  var SNAP = {"t":1795931983004,"goal":10000,"raised":2690,"givers":14,"sponsors":[{"business":"Pixel Architecture","logo":"https://drive.google.com/thumbnail?id=1Nv8ZpN0kba2UOvoOdhHpQzeRbqpvLwGP&sz=w600","website":"www.pixelarch.ca","ad":"Architecture firm for healthcare, commercial and residential projects. Proud to support this community. pixelarch.ca"},{"business":"Tarek Younan","logo":"https://drive.google.com/thumbnail?id=1M3Fu3nrCvaq9Xdb9VEksjVRoLZnIeJOq&sz=w600","website":"https://insurelinehamptons.com/","ad":""}]};   // the goal and sponsors as of the last publish (build.py, tools/snapshot.py; Tamer 2026-11-18)
   var PERSON = '<h3>Your details</h3><div class="two"><label class="f">First name<input name="first" autocomplete="given-name"></label><label class="f">Last name<input name="last" autocomplete="family-name"></label></div>' +
     '<label class="f">Email (your tickets and receipt go here)<input name="email" type="email" inputmode="email" autocomplete="email"></label>' +
     '<label class="f">Mobile <span style="font-weight:400">(optional)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel"></label>' +
@@ -3491,7 +3532,7 @@ var qrcode = function() {
     try { if (/[?&]v=/.test(location.search)) { var u0 = new URL(location.href); u0.searchParams.delete('v'); history.replaceState(null, '', u0.pathname + u0.search + u0.hash); } } catch (x) { }
     if (window.WW_DEMO || !/(^|\.)thewonderworker\.ca$/.test(location.hostname)) return;
     fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.v || j.v === '1.120') return;
+      if (!j || !j.v || j.v === '1.121') return;
       try { var k = 'ww27-updated-' + j.v; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (x) { return; }
       var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString());
     }).catch(function () { });
@@ -3625,7 +3666,7 @@ var qrcode = function() {
         ev.preventDefault(); ev.stopPropagation();
         var im = new Image(); im.onload = function () {
           var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
-          var x = c.getContext('2d'), a = fid === '#spon' ? (sponAmt() || 300) : Number($('[name=amount]', form).value) || (fid === '#buy' ? ((Number($('[name=qty]', form).value) || 1) + (Number($('[name=gift_qty]', form).value) || 0)) * CFG.suggested : 20);
+          var x = c.getContext('2d'), a = fid === '#spon' ? (sponAmt() || 300) : Number($('[name=amount]', form).value) || (fid === '#buy' ? ((Number($('[name=qty]', form).value) || 0) + giftN()) * CFG.suggested || 20 : 20);
           x.drawImage(im, 0, 0); x.fillStyle = '#222'; x.font = '600 54px "Avenir Next","Helvetica Neue",Arial,sans-serif'; x.textBaseline = 'alphabetic';
           x.fillText('$' + a.toFixed(2), 87, 700);
           x.fillText(new Date().toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }), 708, 700);
@@ -3646,25 +3687,101 @@ var qrcode = function() {
     });
   }
   var buy = $('#buy'), buyProof = new ProofBox($('[data-proof]', buy), { expected: function () { return $('[name=amount]', buy).value; }, example: EXAMPLE_SHOT, done: 'you will get your tickets by email.' }), buyTouched = false;
+  // ---- Gift tickets (Tamer 2026-11-28, his tryout): "Gift tickets" with its own number, then "Who gets them?" ----
+  // Someone I know: each person by email and/or mobile (no name, his word) and how many; their tickets go straight to them and
+  // are never copied to the buyer. Leave it to our team: gift_qty, as before ("a family chosen by our team").
+  var GP = [{ email: '', phone: '', n: 1 }], gWho = '', gChecked = '', gLastBtn = null;
+  function giftN() { return Math.max(0, Math.floor(Number($('[name=gift_n]', buy).value) || 0)); }
+  function gPlaced() { return GP.reduce(function (t, x) { return t + (Math.floor(Number(x.n)) || 0); }, 0); }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function cellDigits(v) { var d = String(v).replace(/\D/g, ''); return d.length === 11 && d.charAt(0) === '1' ? d.slice(1) : d; }
+  function cellOK(v) { return /^[2-9]\d{2}[2-9]\d{6}$/.test(cellDigits(v)); }
+  function cellShow(v) { var d = cellDigits(v); return d.length === 10 ? d.slice(0, 3) + ' ' + d.slice(3, 6) + ' ' + d.slice(6) : String(v); }
+  function mailOK(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function gKnownOK() { return CFG.sendsMax !== undefined; }   // an engine that knows gift people (the page and the engine go out together)
+  function gDraw() {
+    var text = !!CFG.text;
+    $('[data-gpeople]', buy).innerHTML = GP.map(function (x, i) {
+      return '<div class="gp" data-gi="' + i + '"><div class="gtop"><b>Person ' + (i + 1) + '</b>' + (GP.length > 1 ? '<button type="button" class="glink" data-grm="' + i + '">Remove</button>' : '') + '</div>' +
+        '<div class="gfields"' + (text ? '' : ' style="grid-template-columns:1fr"') + '><label>Their email<input data-gk="email" type="email" autocomplete="off" autocapitalize="off" placeholder="name@example.com" value="' + esc(x.email) + '"></label>' +
+        (text ? '<label>Their mobile number<input data-gk="phone" type="tel" autocomplete="off" placeholder="403 555 0123" value="' + esc(x.phone) + '"></label>' : '') + '</div>' +
+        '<div class="row qrow"><span class="big" style="font-size:16px">How many tickets for them</span><div class="stepper"><button type="button" data-d="-1" aria-label="Fewer tickets for person ' + (i + 1) + '">−</button>' +
+        '<input data-gk="n" type="number" min="1" max="20" value="' + x.n + '" inputmode="numeric" aria-label="Tickets for person ' + (i + 1) + '"><button type="button" data-d="1" aria-label="More tickets for person ' + (i + 1) + '">+</button></div></div></div>';
+    }).join('');
+    $('[data-gadd]', buy).hidden = GP.length >= (CFG.sendsMax || 10);
+  }
+  function gSync() {
+    var g = giftN(), text = !!CFG.text;
+    if (!gKnownOK() && gWho === 'known') gWho = '';
+    $('[data-gwhobox]', buy).hidden = g < 1;
+    $$('[data-gwho]', buy).forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-gwho') === gWho)); if (b.getAttribute('data-gwho') === 'known') b.hidden = !gKnownOK(); });
+    $('[data-gknown]', buy).hidden = gWho !== 'known';
+    $('[data-gknownsub]', buy).textContent = text ? 'We send the tickets straight to them by email or text' : 'We send the tickets straight to them by email';
+    $('[data-gnote1]', buy).textContent = text ? 'For each person, add their email, their mobile number, or both.' : 'For each person, add their email.';
+    var pl = gPlaced(), c = $('[data-gcount]', buy);
+    c.className = 'gcount' + (pl === g ? ' done' : '');
+    c.textContent = pl === g ? '✓ All ' + plural(g, 'gift ticket') + ' have a person.'
+      : pl < g ? pl + ' of ' + plural(g, 'gift ticket') + ' have a person. ' + (g - pl) + ' more to give out.'
+      : 'You gave out ' + pl + ', but you chose ' + plural(g, 'gift ticket') + '. Please change a number.';
+  }
+  function gUncheck() { gChecked = ''; var c = $('[data-gcheck]', buy); if (c) c.hidden = true; }
+  buy.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    var b = t.closest('button[type=submit]'); if (b) gLastBtn = b;
+    var w = t.closest('[data-gwho]'); if (w) { gWho = w.getAttribute('data-gwho'); gUncheck(); $('[data-err]', buy).textContent = ''; gSync(); return; }
+    var rm = t.closest('[data-grm]'); if (rm) { GP.splice(Number(rm.getAttribute('data-grm')), 1); gUncheck(); gDraw(); gSync(); return; }
+    if (t.closest('[data-gadd]')) {
+      var left = giftN() - gPlaced();
+      if (left < 1) $('[name=gift_n]', buy).value = Math.min(Number($('[name=gift_n]', buy).max) || 20, giftN() + 1);
+      GP.push({ email: '', phone: '', n: Math.max(1, left) }); gUncheck(); gDraw();
+      if (tilePer) $('[name=amount]', buy).value = tileTotal(tilePer);
+      buySync();
+      var last = $('[data-gpeople]', buy).lastElementChild; if (last) $('input', last).focus();
+      return;
+    }
+    if (t.closest('[data-gback]')) { gUncheck(); $('[data-gwhobox]', buy).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (t.closest('[data-gok]')) { gChecked = $('[data-gcheck]', buy).getAttribute('data-sig'); $('[data-gcheck]', buy).hidden = true; if (gLastBtn) gLastBtn.click(); }
+  }, true);
+  buy.addEventListener('input', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-gk'); if (!k) return;
+    var box = e.target.closest('.gp'), x = GP[Number(box.getAttribute('data-gi'))]; if (!x) return;
+    x[k] = k === 'n' ? Math.max(0, Math.floor(Number(e.target.value) || 0)) : e.target.value;
+    box.classList.remove('bad'); gUncheck(); gSync();
+  });
+  // "Please check before you pay" (his tryout): where every ticket goes, then the same pay button again
+  function gShowCheck(p, sends, sig) {
+    var c = $('[data-gcheck]', buy), how = function (x) { return [x.email ? 'by email to ' + esc(x.email) : '', x.phone ? 'by text to ' + esc(cellShow(x.phone)) : ''].filter(Boolean).join(' and '); };
+    var q = Number(p.qty) || 0, items = [];
+    if (q) items.push('<li><b>' + plural(q, 'ticket') + ' for you</b>by email to ' + esc(p.email) + '</li>');
+    sends.forEach(function (x) { items.push('<li><b>' + plural(x.n, 'gift ticket') + '</b>' + how(x) + '</li>'); });
+    c.innerHTML = '<h4>Please check before you pay</h4><p class="gnote" style="color:var(--ink);font-size:15px">Tickets go straight to each person. Please check every email' + (CFG.text ? ' and mobile number' : '') + '. A mistake sends the tickets to someone else.</p>' +
+      '<ul>' + items.join('') + '</ul>' +
+      '<button type="button" class="btn" data-gok>All correct, continue</button><button type="button" class="btn ghost" data-gback>Go back and fix</button>';
+    c.setAttribute('data-sig', sig); c.hidden = false;
+    c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  gDraw();
+
   function minimumFor(q, g) {
     if (q < 1) return CFG.suggested * g;   // the page opens at 0 tickets
     var t = String(CFG.minTable).split(/[\s,]+/).map(Number).filter(function (n) { return n > 0; });
     return (q <= t.length ? t[q - 1] : CFG.suggested * q) + CFG.suggested * g;
   }
   function buySync() {
-    var q = Number($('[name=qty]', buy).value) || 0, g = Number($('[name=gift_qty]', buy).value) || 0, s = (q + g) * CFG.suggested;
+    var q = Number($('[name=qty]', buy).value) || 0, g = giftN(), s = (q + g) * CFG.suggested;
     // the rules show only when someone goes past them (same checks as the engine)
     var a = Number($('[name=amount]', buy).value) || 0, lim = '', least = minimumFor(q, g);
-    if (buyTouched && q >= 1 && a && a + 0.001 < least) lim = 'The minimum donation for ' + q + ' ticket' + (q > 1 ? 's' : '') + (g ? ' and ' + g + ' gifted seat' + (g > 1 ? 's' : '') : '') + ' is ' + money(least) + '.';
+    if (buyTouched && q + g >= 1 && a && a + 0.001 < least) lim = 'The minimum donation for ' + [q ? plural(q, 'ticket') : '', g ? plural(g, 'gift ticket') : ''].filter(Boolean).join(' and ') + ' is ' + money(least) + '.';
     $('[data-err]', buy).textContent = lim;
     // Tamer 2026-09-26 (chosen on the tryout page): the shiny banner is the ONE display and always carries the amount
-    // (tickets start at 1); tapping it fills the box; the box never fills itself in; a gifted seat is a $20 donation.
+    // (tickets start at 1); tapping it fills the box; the box never fills itself in; a gift ticket is a $20 donation.
     $('[data-suggest]', buy).innerHTML = q >= 1 || g >= 1
       ? '★ Suggested ' + money(s) + ' or more for your ' + (q >= 1 ? q + ' ticket' + (q > 1 ? 's' : '') : '') +
-        (q >= 1 && g >= 1 ? ' and ' : '') + (g >= 1 ? g + ' gifted seat' + (g > 1 ? 's' : '') : '') +
+        (q >= 1 && g >= 1 ? ' and ' : '') + (g >= 1 ? plural(g, 'gift ticket') : '') +
         ' ★<small>Tap here to fill it in · every dollar beyond supports the service.</small>'
       : '★ Suggested ' + money(CFG.suggested) + ' per ticket ★<small>Every dollar beyond that supports the service.</small>';
-    $('[data-giftnote]', buy).textContent = money(CFG.suggested) + ' donation · optional';
+    $('[data-giftnote]', buy).textContent = money(CFG.suggested) + ' donation each · optional';
+    gSync();
     $('[data-sughead]', buy).textContent = money(CFG.suggested);
     $('[data-payhow]', buy).innerHTML = payHow();
     copyBtn(buy); paySync(buy); tilesSync(); nudgeSync();
@@ -3685,10 +3802,10 @@ var qrcode = function() {
   }
   $('.b-who', buy).addEventListener('focusin', function () { if (priceMissing()) nudgePrice(); });
   // Quick-amount tiles (Tamer 2026-09-29, option C / names set 2): Suggested = the suggested amount, Supporter $30, Patron $50 per
-  // ticket; a gifted seat stays a $20 donation on top. The tile whose total equals the box is the selected one, so typing any
+  // ticket; a gift ticket stays a $20 donation on top. The tile whose total equals the box is the selected one, so typing any
   // other amount simply un-selects — the box is the only truth, nothing new goes to the engine.
   var TIERS = [['Suggested', CFG.suggested], ['Supporter', 30], ['Patron', 50]], tilePer = null;   // tilePer: the tile last tapped, so the box follows the ticket count until the buyer types
-  function tileTotal(per) { var q = Number($('[name=qty]', buy).value) || 0, g = Number($('[name=gift_qty]', buy).value) || 0; return per * q + CFG.suggested * g; }
+  function tileTotal(per) { var q = Number($('[name=qty]', buy).value) || 0, g = giftN(); return per * q + CFG.suggested * g; }
   function tilesSync() {
     var box = $('[data-tiles]', buy); if (!box) return;
     var a = Number($('[name=amount]', buy).value) || 0, q = Number($('[name=qty]', buy).value) || 0;
@@ -3703,22 +3820,48 @@ var qrcode = function() {
   }
   $('[name=amount]', buy).addEventListener('input', function () { tilePer = null; buyTouched = true; buySync(); });
   $('[data-suggest]', buy).addEventListener('click', function () {   // tap the banner: use the suggested amount
-    var q = Number($('[name=qty]', buy).value) || 0, g = Number($('[name=gift_qty]', buy).value) || 0;
+    var q = Number($('[name=qty]', buy).value) || 0, g = giftN();
     if (q < 1 && g < 1) return;
     $('[name=amount]', buy).value = (q + g) * CFG.suggested; buyTouched = true; buySync();
   });
   $('[data-suggest]', buy).addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
   buy.addEventListener('input', function (e) {
-    if (e.target.name !== 'qty' && e.target.name !== 'gift_qty') return;
+    if (e.target.name !== 'qty' && e.target.name !== 'gift_n') return;
+    if (e.target.name === 'gift_n' && GP.length === 1) { GP[0].n = Math.max(1, giftN()); gDraw(); }   // one person: they get all the gift tickets
+    gUncheck();
     if (tilePer) $('[name=amount]', buy).value = tileTotal(tilePer);   // a tapped tile follows the ticket count
     buySync();
   });
   buy.addEventListener('change', function (e) { if (e.target.name === 'method') buySync(); });
   submit(buy, 'order', function (p) {
-    if (!(Number(p.qty) >= 1)) throw new Error('Please choose how many tickets you need.');
-    if (!(Number(p.amount) > 0)) { nudgePrice(); throw new Error('Please enter your donation. We suggest ' + money(((Number(p.qty) || 0) + (Number(p.gift_qty) || 0)) * CFG.suggested) + ' or more.'); }
+    var g = giftN(), q = Math.max(0, Math.floor(Number(p.qty) || 0)), sends = [];
+    delete p.gift_n;
+    if (q + g < 1) throw new Error('Please choose how many tickets you need.');
+    if (!(Number(p.amount) > 0)) { nudgePrice(); throw new Error('Please enter your donation. We suggest ' + money((q + g) * CFG.suggested) + ' or more.'); }
+    if (g >= 1 && !gWho) { $('[data-gwhobox]', buy).scrollIntoView({ behavior: 'smooth', block: 'start' }); throw new Error('Please choose who gets the gift tickets: someone you know, or our team.'); }
+    p.gift_qty = g >= 1 && gWho === 'team' ? g : 0;
+    if (g >= 1 && gWho === 'known') {
+      var bad = [];
+      GP.forEach(function (x, i) {
+        var em = String(x.email || '').trim().toLowerCase(), ph = CFG.text ? String(x.phone || '').trim() : '', n = Math.floor(Number(x.n)) || 0, m = [];
+        if (!em && !ph) m.push(CFG.text ? 'their email or mobile number' : 'their email');
+        if (em && !mailOK(em)) m.push('a correct email');
+        if (ph && !cellOK(ph)) m.push('a 10-digit mobile number');
+        if (n < 1) m.push('at least 1 ticket');
+        var el = $('[data-gi="' + i + '"]', buy); if (el) el.classList.toggle('bad', !!m.length);
+        if (m.length) bad.push('Person ' + (i + 1) + ': please add ' + m.join(', ') + '.');
+        sends.push({ email: em, phone: ph, n: n });
+      });
+      if (gPlaced() !== g) bad.push('You chose ' + plural(g, 'gift ticket') + ' but gave out ' + gPlaced() + '. Please make them match.');
+      if (bad.length) { $('[data-gknown]', buy).scrollIntoView({ behavior: 'smooth', block: 'start' }); throw new Error(bad.join(' ')); }
+    }
+    p.qty = q; p.sends = sends;
     need(p, ['first', 'last', 'email']);
     payFields(p);
+    if (sends.length) {   // "Please check before you pay" (his tryout), once for this list
+      var sig = JSON.stringify([q, p.email, p.amount, sends]);
+      if (gChecked !== sig) { gShowCheck(p, sends, sig); return null; }
+    }
     p.proof = proofOf(buyProof, p.method); return p;
   });
 
@@ -3973,7 +4116,8 @@ var qrcode = function() {
       h = '<h2>Thank you, ' + esc(r.first) + '!</h2>' +
         (r.tickets && r.tickets.length ? '<p>Your ticket' + (r.tickets.length > 1 ? 's' : '') + ':</p><div class="tix">' + r.tickets.map(function (n) { return '<span>No. ' + n + '</span>'; }).join('') + '</div>' +
           '<p>We\'ve emailed ' + (r.tickets.length > 1 ? 'them' : 'it') + ' to <b>' + esc(r.email) + '</b>. Show the email at the door or print it. Not there in a few minutes? Check your spam or junk folder and mark it <b>Not spam</b>, so our next emails reach you.</p>' : '') +
-        (r.gift_count ? '<p>Your ' + r.gift_count + ' gifted seat' + (r.gift_count > 1 ? 's' : '') + ' will go quietly to a senior. Thank you.</p>' : '') +
+        (r.sent && r.sent.length ? '<p>Your gift tickets were sent:</p><ul>' + r.sent.map(function (x) { return '<li>' + esc(x.n + ' ticket' + (x.n === 1 ? '' : 's') + ', ' + [x.email ? 'by email to ' + x.email : '', x.phone ? 'by text to ' + x.phone : ''].filter(Boolean).join(' and ')) + '</li>'; }).join('') + '</ul>' : '') +
+        (r.gift_count ? '<p>Your ' + r.gift_count + ' gift ticket' + (r.gift_count > 1 ? 's' : '') + ' will go to a family chosen by our team. Thank you.</p>' : '') +
         (r.order ? '<p class="hint">Reference ' + esc(r.order) + '</p>' : '') +
         (r.demo ? '<div class="okbox"><b>This was a demo:</b> nothing was recorded. The demo email with your tickets is on its way from artteam@stminacalgary.ca (check Spam or Junk too).</div>' : '');
     }
@@ -4047,7 +4191,8 @@ var qrcode = function() {
   var CFG_READY = api('config').then(function (c) {
     for (var k in c) CFG[k] = c[k];
     try { localStorage.setItem(QUICK_KEY, JSON.stringify({ t: Date.now(), goal: CFG.goal, raised: CFG.raised, givers: CFG.givers, sponsors: CFG.sponsors })); } catch (x) { }
-    if (c.orderMax) $$('[name=qty],[name=gift_qty]').forEach(function (i) { i.max = c.orderMax; });
+    if (c.orderMax) $$('[name=qty],[name=gift_n]').forEach(function (i) { i.max = c.orderMax; });
+    gDraw(); gSync();   // the mobile box shows only when texts are on (config.text)
     // the number of seats left is not shown to the public (his word, 21 Nov 2026); the dashboard and the servant page keep it. Only "sold out" and "closed" still show here.
     var seatsNote = CFG.open ? (CFG.seatsLeft > 0 ? '' : 'Sold out: join the waitlist') : 'Ticket sales are closed.';
     $('#seats').textContent = seatsNote; $('#seats').classList.toggle('hide', !seatsNote);   // no empty gap under the heading

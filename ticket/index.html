@@ -284,7 +284,7 @@ function copyBtn(root) {
     }).catch(function (x) { note(esc((x && x.message) || 'The pass could not be opened. Your ticket picture works at the door.')); })
       .then(function () { b.disabled = false; b.textContent = old; });
   }
-  var E = param('e'), T = param('t');
+  var E = param('e'), T = param('t');   // r (with e): one person's gift tickets (Tamer 2026-11-28)
   if (!E && !T) {   // one ticket: the "Save ticket" link in the tickets email (2026-09-25)
     var one = { n: param('n'), k: param('k') };
     api('ticket_picture', one).then(function (r) {
@@ -302,7 +302,7 @@ function copyBtn(root) {
     return;
   }
   // every ticket of one sale: the link in the tickets text (Tamer 2026-11-21); ?t= is Tamer's test, with TEST tickets
-  api('tickets_list', E ? { e: E, k: param('k') } : { t: T, k: param('k') }).then(function (r) {
+  api('tickets_list', E ? { e: E, r: param('r') || '', k: param('k') } : { t: T, k: param('k') }).then(function (r) {
     if (r.test) $('#test').classList.remove('hide');
     tk.innerHTML = ''; $('#more').classList.remove('hide');
     // all the passes in one go (Tamer 2026-11-21: "no option to add all pass to wallet, has to do them one by one")
@@ -310,7 +310,7 @@ function copyBtn(root) {
       var all = $('#walall'); all.textContent = 'Add all ' + r.tickets.length + ' tickets to Apple Wallet'; all.classList.remove('hide');
       all.onclick = function () {
         var old = all.textContent; all.disabled = true; all.textContent = 'Getting your passes…';
-        api('tickets_passes', E ? { e: E, k: param('k') } : { t: T, k: param('k') }).then(function (x) { return fetch(x.passes); }).then(function (x) { return x.blob(); }).then(function (blob) {
+        api('tickets_passes', E ? { e: E, r: param('r') || '', k: param('k') } : { t: T, k: param('k') }).then(function (x) { return fetch(x.passes); }).then(function (x) { return x.blob(); }).then(function (blob) {
           location.href = URL.createObjectURL(new Blob([blob], { type: 'application/vnd.apple.pkpasses' }));
         }).catch(function (x) { note(esc((x && x.message) || 'The passes could not be opened. Please add them one by one below.')); })
           .then(function () { all.disabled = false; all.textContent = old; });
