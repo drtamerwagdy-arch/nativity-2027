@@ -1,0 +1,31 @@
+{
+ "name": "St. Paul Booklet",
+ "short_name": "St. Paul",
+ "description": "St. Paul’s life, his four journeys and his 14 letters, in English and Arabic. From the Wonder Worker Art Team, St. Mina Coptic Orthodox Church, Calgary.",
+ "id": "/stpaul/",
+ "start_url": "/stpaul/",
+ "scope": "/stpaul/",
+ "display": "standalone",
+ "background_color": "#0d1830",
+ "theme_color": "#0d1830",
+ "lang": "en",
+ "orientation": "any",
+ "icons": [
+  {
+   "src": "/stpaul/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/stpaul/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/stpaul/icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
