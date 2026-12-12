@@ -1008,7 +1008,7 @@ body.lklearned .lk::after { display: none; }
     });
     var B = C.boys, bo = ['<h1 class="h1">' + B.title[lang] + '</h1>', '<p class="under">' + B.under[lang] + '</p>'];
     B.rows.forEach(function (r) { var x = r[lang]; bo.push('<div class="topic"><div class="k">' + x.k + '</div><div class="two"><div><span class="who">' + B.heads[lang][1] + '</span>' + LK(x.a) + '</div><div><span class="who">' + B.heads[lang][2] + '</span>' + LK(x.b) + '</div></div></div>') });
-    bo.push('<p class="across">' + B.across[lang] + '</p>', fig('peter-paul.jpg', 'pic', u.picTip, B.heads.en[1] + ', ' + B.heads.en[2]));      // 5 Dec: the picture at the foot (his word)
+    bo.splice(2, 0, fig('peter-paul.jpg', 'pic', u.picTip, B.heads.en[1] + ', ' + B.heads.en[2])); bo.push('<p class="across">' + B.across[lang] + '</p>');      // 11 Dec 2026, his word: the page STARTS with their picture (it was at the foot since 5 Dec)
     S.push({ id: 'boys', name: B.title[lang], b: bo, keep: [0, 1] });
     S.push({ id: 'end', name: u.end, b: ['<div class="team" dir="ltr" lang="en"><img src="qr.svg" alt="Code that opens thewonderworker.ca" width="150" height="150" draggable="false"><div><b>' + C.team[0] + '</b>' + C.team[1] + '<br>' + C.team[2] + '</div><a href="https://thewonderworker.ca" target="_blank" rel="noopener">' + C.team[3] + '</a></div>'] });
     var PHc = C.x.photos, cr = ['<h1 class="h1">' + PHc.creditsTitle[lang] + '</h1>', '<p class="lead">' + PHc.creditsLead[lang] + '</p>'];
@@ -1051,7 +1051,7 @@ body.lklearned .lk::after { display: none; }
     var nx = pages[i + 1], pv = pages[i - 1], ar = lang === 'ar', d = pages[i];
     var lab = !nx ? '' : (nx.sec !== d.sec && nx.name) ? (ar ? 'التالي: ' : 'Next: ') + nx.name : (ar ? 'الصفحة التالية' : 'Next page');
     return '<div class="pfoot">' + (pv ? '<button class="pnx pv" data-prev aria-label="' + (ar ? 'السابق' : 'Back') + '"><i></i></button>' : '<span></span>') +
-      (nx && !(d.tour && nx.sec === d.sec) ? '<button class="pnext" data-next><span>' + lab + '</span><b aria-hidden="true">' + (ar ? '‹' : '›') + '</b></button>' : '<span></span>') + '</div>' }
+      (nx && !(d.tour && nx.sec === d.sec) ? '<button class="pnext" data-next><span>' + lab + '</span><b aria-hidden="true">' + (ar ? '‹' : '›') + '</b></button>' : !nx ? '<button class="pnext pclose" data-close><span>' + UI[lang].close + '</span><b aria-hidden="true">×</b></button>' : '<span></span>') + '</div>' }      /* 11 Dec 2026, his word: the last page has a Close button; it shuts the booklet (back to the cover) */
   function pageEl(i) {
     var d = pages[i], p = shell(d.cover ? 'cover' : d.tour ? 'tourp' : ''), part = partOf(d.sec); if (part) p.dataset.part = part;
     if (d.cover) { p.lang = 'en'; p.innerHTML = d.html }      // the cover turns on the same side as the other pages of that language
@@ -1295,7 +1295,7 @@ body.lklearned .lk::after { display: none; }
     var g = cur && cur.querySelector('.jopen [data-goto="j' + NEXTJ + '"]'); if (!g) return; on = on && !demoOn; g.classList.toggle('nudge', on); var h = g.querySelector('.hand');      /* fix 42 (his word 9 Dec): after the animation the circle glows every time; after a journey, the next one */
     if (on && !h) { h = document.createElement('span'); h.className = 'hand'; h.setAttribute('aria-hidden', 'true'); h.textContent = '\u{1F446}'; g.appendChild(h) } else if (!on && h) h.remove() }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.jopen [data-goto]')) try { localStorage.setItem('wi-jopened', '1') } catch (x) {} }, true);
-  var demoWas = false; function demoSeen(set) { if (set) { demoWas = true; try { localStorage.setItem('wi-demoseen', '1') } catch (x) {} return true } if (demoWas) return true; try { return localStorage.getItem('wi-demoseen') === '1' } catch (x) { return false } }
+  var demoWas = false; function demoSeen(set) { if (set) demoWas = true; return demoWas }      /* 11 Dec 2026, his word (later): once per opening only. It plays again after the booklet is closed (Close button) or the page is refreshed, so nothing is saved on the phone. */
   function stopDemo() { demoT.forEach(clearTimeout); demoT = []; var v = demoOn; demoOn = null; if (v) { v._fast = 0; if (v._hx) v._hx.remove(); v.classList.remove('demoing'); [].forEach.call(document.querySelectorAll('.jopen.dlift'), function (q) { q.classList.remove('dlift') }); cancelAnimationFrame(v._raf); var o = v.querySelector('.demo'); if (o) o.remove() } }
   document.addEventListener('pointerdown', function () { if (demoOn) { stopDemo(); setTimeout(function () { if (pages[idx] && pages[idx].sec === 'all') nudge(true) }, 400) } }, true);      // any touch ends the show
   function demo(v) {      // fix 15a
@@ -1486,6 +1486,7 @@ body.lklearned .lk::after { display: none; }
     var js = e.target.closest('[data-jstep]'); if (js) { setUsed(); stepTo(+js.dataset.jstep); return }      // a stop's name under the map
     var hp = e.target.closest('[data-hp]'); if (hp) { openPoint(+hp.dataset.hp); return }
     var so = e.target.closest('[data-solo]'); if (so) { solo(+so.dataset.solo); return }
+    if (e.target.closest('[data-close]')) { demoWas = false; goto('cover'); return }
     var g = e.target.closest('[data-goto]'); if (g) { goto(g.dataset.goto); return }
     var lfb = e.target.closest('[data-lf]'); if (lfb) { goto({ all: 'lt0', c: 'lt0', p: 'lt1', h: 'lt2' }[lfb.dataset.lf]); return }      // 7 Dec 2026, his word: a pill under the letters map takes you to that list of letters (no longer only a filter on the map)
     var lz = e.target.closest('.lmz, .lmap'); if (lz) { openZoom('map-letters.jpg', '', 2880 / 1900, false, lmapSvg(false)); return }      // the letters map, large, with its signs
@@ -1734,7 +1735,7 @@ if ('serviceWorker' in navigator) {
 // for a newer copy (when it comes back on screen, and every 3 minutes). If there is one, it reloads by itself: at once if it was
 // in the background, or after 20 seconds without a touch if it is on screen, so nobody loses their place mid-tap.
 (function () {
-  var ME = 'ad3c0bf39b', newer = false, last = Date.now();
+  var ME = '26348125a0', newer = false, last = Date.now();
   ['pointerdown', 'keydown', 'wheel'].forEach(function (n) { addEventListener(n, function () { last = Date.now() }, { passive: true }) });
   function go() { if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration('/stpaul/').then(function (r) { if (r) r.update() }).catch(function () {}); location.reload() }
   function check() {
