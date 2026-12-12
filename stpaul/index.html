@@ -216,6 +216,9 @@ body.gated #nav { display: none; }      /* the screen grows to fill its place */
 .jstops button.on { background: var(--jb, var(--navy)); border-color: var(--jb, var(--navy)); color: #fff; } .jstops button.on b { background: #fff; color: var(--jb, var(--navy)); }
 .jstops span, #zleg span { display: grid; } .jstops small, #zleg small.th2 { font: 800 10.5px/1.1 var(--body); color: var(--jc, var(--navy)); } [lang="ar"] .jstops small, #zleg[lang="ar"] small.th2 { font: 700 11.5px/1.2 var(--ar-body); }
 .nextp { animation: nextp 2.4s ease-in-out infinite; border-color: var(--jb, var(--gold)) !important; }
+/* 11 Dec 2026, his word (choice D): the cities after the next one are white with a faint edge, number and name in the journey's own colour */
+.jstops button.later, #zleg button.later { border-color: color-mix(in srgb, var(--jb, var(--navy)) 22%, #fff); color: color-mix(in srgb, var(--jb, var(--navy)) 62%, #a3a8ad); }
+.jstops button.later b, #zleg button.later b { background: color-mix(in srgb, var(--jb, var(--navy)) 45%, #fff); }
 @keyframes nextp { 0%, 100% { box-shadow: 0 0 0 0 rgba(195, 154, 28, 0); } 50% { box-shadow: 0 0 0 5px rgba(195, 154, 28, .45); } }
 /* START, then NEXT (6 Dec 2026, his word with his phone picture): ON the map, just under the station the circle is at, and it moves with the map;
    a white pill in the journey's colour. Each tap moves the circle along St. Paul's line to the next stop. Never over a city's name: when the place under the dot is taken it goes beside or above. */
@@ -599,6 +602,19 @@ body.lklearned .lk::after { display: none; }
 .msl::-moz-range-thumb { width: 34px !important; height: 14px !important; border-radius: 8px !important; border-width: 1.5px !important; background-size: 22px 10px !important; }
 /* fix 45 (his word 9 Dec): "take the countries out of the pills, write them with bold font, different color may be red" (the letters pages) */
 .cmpr .lplc, .letter .pl, .letter .pl.lk { display: inline; border: 0; border-radius: 0; padding: 0; background: none; color: #c0262d; font-weight: 800; font-size: .92em; vertical-align: baseline; margin-inline-start: 6px; }
+/* 11 Dec 2026, his word: "need a better way than the arrows" and "why there is a dead space in the bottom": the foot of each page is a real row:
+   a small arrow back at the start, and one clear navy button at the end with the next page's name; the letters map grows into the free room, and its slider band goes (the finger slides the map) */
+.pfoot { position: relative !important; left: auto; right: auto; bottom: auto; height: auto !important; flex: none; display: flex !important; justify-content: space-between; align-items: center; gap: 10px; padding-top: 8px; pointer-events: auto !important; z-index: 7; }
+.pfoot > span { display: block !important; }
+.pfoot .pnx { position: static; width: 44px; height: 44px; }
+.pnext { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 78%; padding: 8px 18px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: 700 15px/1.2 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 2px 6px rgba(13, 24, 48, .25); }
+.pnext span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pnext b { font-size: 22px; line-height: 1; color: #ffd978; }
+.page[lang="ar"] .pnext { font: 700 16px/1.3 var(--ar-body); }
+.msl { display: none !important; }      /* 11 Dec 2026, his word: the journey maps move like the Letters map (slide the map itself with a finger); no slider ("cursor") and no brown band under the map */
+.mapv:has(+ .msl) { border-bottom-left-radius: 8px !important; border-bottom-right-radius: 8px !important; }
+.lmbox > .msl { display: none !important; }
+.lmfit { --mh: calc(100cqh - 5.3em - 8px) !important; }
+.lpage > .lmbox { justify-content: flex-start !important; }
 </style>
 
 <main id="stage"><div id="book"></div></main>
@@ -752,7 +768,7 @@ body.lklearned .lk::after { display: none; }
   var LTM = [{ g: 0, r: 0, pt: P.ROM, a: 'l', x: 262, y: 372 }, { g: 0, r: 6, pt: P.THE, a: 'l', x: 720, y: 585, two: 1 }, { g: 0, r: 4, pt: P.PHI, a: 'r', x: 1090, y: 215 }, { g: 0, r: 1, pt: P.COR, a: 'l', x: 470, y: 948 },
              { g: 0, r: 3, pt: P.EPH, a: 'l', x: 1625, y: 660 }, { g: 0, r: 5, pt: [1661, 812], a: 'l', x: 1720, y: 930 }, { g: 0, r: 2, pt: [2205, 805], a: 'c', x: 2462, y: 690 },
              { g: 1, r: 0, pt: P.EPH, a: 'l', x: 1590, y: 490 }, { g: 1, r: 1, pt: [1300, 1215], a: 'l', x: 1490, y: 1262 }, { g: 1, r: 2, pt: [1661, 812], a: 'l', x: 1720, y: 1110 },
-             { g: 2, r: 0, pt: [2700, 1693], a: 'c', x: 2180, y: 1275 }];      // 7 Dec 2026, his word: "this main is missing Hebrew" (its rod points south-east, toward Jerusalem)      // 4 Dec (2): "Thessalonians too big, also the rod pointing from the name is too small": that sign is tighter, every sign stands a little away from its city, and the rods are thicker
+             { g: 2, r: 0, pt: [2700, 1693], a: 'c', x: 2360, y: 1545 }];      // 11 Dec 2026, his word: Hebrews sits closer to Jerusalem instead of the long rod (2180,1275 -> 2360,1545)      // 7 Dec 2026, his word: "this main is missing Hebrew" (its rod points south-east, toward Jerusalem)      // 4 Dec (2): "Thessalonians too big, also the rod pointing from the name is too small": that sign is tighter, every sign stands a little away from its city, and the rods are thicker
   // His word 3 Dec (late night): "when the map enlarge we should give more depth and details". A journey map opened large now also carries: the number of every stop, in the
   // order of the journey (the same numbers as the list of stops), and under the name of each city of that journey how it is today (the same facts as the city's own card).
   // (first try put the "today" words under the names on the map itself: the names stand too close together for that, so they sit in a row of stops under the map.)
@@ -776,7 +792,7 @@ body.lklearned .lk::after { display: none; }
   function jzLeg(n, k) {      // the stops under the large map; k = the stop St. Paul is at now (-1: none): its name is filled in, the next one glows and says "Tap here"
     var S = jzStops(n).filter(function (q) { return q.key }), nx = k >= 0 ? S.filter(function (q) { return q.k > k })[0] : null;
     return S.map(function (q) { var nw = NOW[q.key];
-      return '<button class="j' + n + (q.k === k ? ' on' : '') + (q === nx ? ' nextp' : '') + '" data-zstep="j' + n + ':' + q.k + '"><b>' + ard(q.k + 1) + '</b><span>' + PL[q.key][lang] + (nw ? '<small>' + NOWK[lang].t + ' ' + (nw[1] ? nw[1][lang] : NOWK[lang][nw[0]]) + '</small>' : '') + (q === nx ? '<small class="th2">' + UI[lang].here + '</small>' : '') + '</span></button>' }).join('');
+      return '<button class="j' + n + (q.k === k ? ' on' : '') + (q === nx ? ' nextp' : nx && q.k > nx.k ? ' later' : '') + '" data-zstep="j' + n + ':' + q.k + '"><b>' + ard(q.k + 1) + '</b><span>' + PL[q.key][lang] + (nw ? '<small>' + NOWK[lang].t + ' ' + (nw[1] ? nw[1][lang] : NOWK[lang][nw[0]]) + '</small>' : '') + (q === nx ? '<small class="th2">' + UI[lang].here + '</small>' : '') + '</span></button>' }).join('');
   }
   function zov(file) { var q = /^map-j(\d)\.jpg$/.exec(file), d = pages[idx]; return q ? [jzSvg(+q[1]), jzLeg(+q[1], d && d.sec === 'j' + q[1] ? idx - secStart[d.sec] : -1)] : ['', ''] }
   // His word 4 Dec: on the letters screen the map shows only the churches, or only the people, or Hebrews, or all of them. The four number tiles choose.
@@ -921,7 +937,7 @@ body.lklearned .lk::after { display: none; }
       var pg = steps.map(function (st, k) {
         var nxq = ZS.filter(function (q) { return q.key && q.k > k })[0];
         var chips = '<div class="jstops ' + cls + '">' + ZS.filter(function (q) { return q.key }).map(function (q) { var on = q.k === k, nx = nxq && q === nxq;
-          return '<button class="' + (on ? 'on' : nx ? 'nextp' : '') + '" data-jstep="' + q.k + '"><b>' + ard(q.k + 1) + '</b><span>' + PL[q.key][lang] + (nx ? '<small>' + u.here + '</small>' : '') + '</span></button>' }).join('') + '</div>';
+          return '<button class="' + (on ? 'on' : nx ? 'nextp' : nxq && q.k > nxq.k ? 'later' : '') + '" data-jstep="' + q.k + '"><b>' + ard(q.k + 1) + '</b><span>' + PL[q.key][lang] + (nx ? '<small>' + u.here + '</small>' : '') + '</span></button>' }).join('') + '</div>';
         // START / NEXT sits beside the stops under the map, not on the map, so it never covers a city name (5 Dec test: it hid Jerusalem)
         chips = '<div class="jrow">' + chips + '</div>';      // 6 Dec: START / NEXT moved onto the map; the names use the full width
         var hq = ZS.filter(function (q) { return q.k === k && q.key })[0], hl = '';      // 7 Dec 2026, his word: the city of this stop is lit on the map
@@ -1002,10 +1018,11 @@ body.lklearned .lk::after { display: none; }
   }
   function partOf(sec) { return /^(j\d|all|far)$/.test(sec) ? 'journeys' : /^(paul|icon|pc\d)$/.test(sec) ? 'paul' : sec === 'mates' ? 'mates' : sec === 'boys' ? 'boys' : /^(letters|lt\d)$/.test(sec) ? 'letters' : '' }      // the four parts of the booklet
   function chapOf(sec) { return /^(paul|icon|pc\d)$/.test(sec) ? 'paul' : /^lt\d$/.test(sec) ? 'letters' : sec }      // what he calls a chapter: Get to know Paul as a whole, each journey, each other screen
-  function pfoot(i) {      // 5 Dec 2026, his word: only a small arrow back and a small arrow on, the same size and colour; no big button
-    var nx = pages[i + 1], pv = pages[i - 1], ar = lang === 'ar';
+  function pfoot(i) {      // 11 Dec 2026, his word "need a better way than the arrows": a small arrow back and one clear button on, with the next page's name
+    var nx = pages[i + 1], pv = pages[i - 1], ar = lang === 'ar', d = pages[i];
+    var lab = !nx ? '' : (nx.sec !== d.sec && nx.name) ? (ar ? 'التالي: ' : 'Next: ') + nx.name : (ar ? 'الصفحة التالية' : 'Next page');
     return '<div class="pfoot">' + (pv ? '<button class="pnx pv" data-prev aria-label="' + (ar ? 'السابق' : 'Back') + '"><i></i></button>' : '<span></span>') +
-      (nx ? '<button class="pnx" data-next aria-label="' + (ar ? 'التالي' : 'Next') + '"><i></i></button>' : '<span></span>') + '</div>' }
+      (nx && !(d.tour && nx.sec === d.sec) ? '<button class="pnext" data-next><span>' + lab + '</span><b aria-hidden="true">' + (ar ? '‹' : '›') + '</b></button>' : '<span></span>') + '</div>' }
   function pageEl(i) {
     var d = pages[i], p = shell(d.cover ? 'cover' : d.tour ? 'tourp' : ''), part = partOf(d.sec); if (part) p.dataset.part = part;
     if (d.cover) { p.lang = 'en'; p.innerHTML = d.html }      // the cover turns on the same side as the other pages of that language
@@ -1678,7 +1695,7 @@ if ('serviceWorker' in navigator) {
 // for a newer copy (when it comes back on screen, and every 3 minutes). If there is one, it reloads by itself: at once if it was
 // in the background, or after 20 seconds without a touch if it is on screen, so nobody loses their place mid-tap.
 (function () {
-  var ME = '67d446a980', newer = false, last = Date.now();
+  var ME = 'bd8202437f', newer = false, last = Date.now();
   ['pointerdown', 'keydown', 'wheel'].forEach(function (n) { addEventListener(n, function () { last = Date.now() }, { passive: true }) });
   function go() { if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration('/stpaul/').then(function (r) { if (r) r.update() }).catch(function () {}); location.reload() }
   function check() {
