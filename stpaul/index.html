@@ -291,7 +291,7 @@ body.gated #nav { display: none; }      /* the screen grows to fill its place */
 .cmpr, .cmpe { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: #fff; border: 0; border-top: 1px solid var(--rule); font: inherit; text-align: start; color: var(--ink); cursor: pointer; }
 /* 5 Dec 2026, his word with a picture of a search bar: each companion's name sits in a soft grey rounded button with a magnifying glass beside it */
 .cmpr { background: #eceff4; border: 0; border-radius: 22px; padding: 8px 16px 8px 12px; } [dir="rtl"] .cmpr { padding: 8px 12px 8px 16px; }
-.cmpr .mg { flex: none; width: 20px; height: 20px; color: #5d6880; display: block; }
+.cmpr .mg { flex: none; width: 32px; height: 32px; padding: 7px; box-sizing: border-box; border-radius: 50%; background: var(--navy); color: #fff; display: block; box-shadow: 0 1px 3px rgba(0,0,0,.25); }      /* 11 Dec 2026, his word: the lens more obvious: white on a navy circle (was a small grey 20 px lens) */
 .cmpe { border: 1px solid var(--rule); border-radius: 12px; }
 .cmpr .tx, .cmpe .tx { flex: 1; min-width: 0; } .cmpr b, .cmpe b { display: block; color: var(--navy); font-weight: 700; } .cmpr small, .cmpe small { display: block; color: var(--muted); font-size: .86em; line-height: 1.35; }
 .cmpe i { flex: none; width: 8px; height: 8px; border-right: 2.4px solid var(--muted); border-bottom: 2.4px solid var(--muted); transform: rotate(-45deg); margin-inline-end: 4px; } [dir="rtl"] .cmpe i { transform: rotate(135deg); }
@@ -1734,7 +1734,7 @@ if ('serviceWorker' in navigator) {
 // for a newer copy (when it comes back on screen, and every 3 minutes). If there is one, it reloads by itself: at once if it was
 // in the background, or after 20 seconds without a touch if it is on screen, so nobody loses their place mid-tap.
 (function () {
-  var ME = '9cad920046', newer = false, last = Date.now();
+  var ME = 'ad3c0bf39b', newer = false, last = Date.now();
   ['pointerdown', 'keydown', 'wheel'].forEach(function (n) { addEventListener(n, function () { last = Date.now() }, { passive: true }) });
   function go() { if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration('/stpaul/').then(function (r) { if (r) r.update() }).catch(function () {}); location.reload() }
   function check() {
